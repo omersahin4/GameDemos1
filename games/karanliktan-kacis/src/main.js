@@ -11,8 +11,10 @@ import {
   SPRINT_DRAIN_PER_SEC,
   SPRINT_REGEN_PER_SEC,
   SPRINT_REGEN_DELAY,
-  FLASHLIGHT_HALF_ANGLE,
+  FLASHLIGHT_HALF_ANGLE_MAX,
+  FLASHLIGHT_HALF_ANGLE_MIN,
   FLASHLIGHT_RANGE,
+  FLASHLIGHT_RANGE_MIN,
   FLASHLIGHT_LOW_THRESHOLD,
   EXIT_TRIGGER_RADIUS,
 } from './constants.js';
@@ -89,8 +91,12 @@ let battery = BATTERY_MAX;
 let flashlightOn = true;
 let flashlightFlicker = 1;
 let flashlightIntensity = 1;
+let beamHalfAngle = FLASHLIGHT_HALF_ANGLE_MAX;
+let beamRange = FLASHLIGHT_RANGE;
 let flashlightPolygon = [];
 let batteriesCollected = 0;
+
+const FLASHLIGHT_RAY_COUNT = 96;
 
 let stamina = SPRINT_MAX;
 let sprintRegenTimer = 0;
@@ -127,6 +133,17 @@ function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
 }
 
+function getTargetBeamMetrics(batValue = battery) {
+  const batRatio = clamp(batValue / BATTERY_MAX, 0, 1);
+  const halfAngle =
+    FLASHLIGHT_HALF_ANGLE_MIN +
+    (FLASHLIGHT_HALF_ANGLE_MAX - FLASHLIGHT_HALF_ANGLE_MIN) * Math.pow(batRatio, 0.85);
+  const range =
+    FLASHLIGHT_RANGE_MIN +
+    (FLASHLIGHT_RANGE - FLASHLIGHT_RANGE_MIN) * Math.pow(batRatio, 0.7);
+  return { halfAngle, range, batRatio };
+}
+
 function getViewportSize() {
   const rect = canvas.getBoundingClientRect();
   return {
@@ -155,6 +172,9 @@ function resetWorld() {
   flashlightOn = true;
   flashlightFlicker = 1;
   flashlightIntensity = 1;
+  const initialBeam = getTargetBeamMetrics(battery);
+  beamHalfAngle = initialBeam.halfAngle;
+  beamRange = initialBeam.range;
   batteriesCollected = 0;
 
   stamina = SPRINT_MAX;
@@ -185,8 +205,9 @@ function resetWorld() {
     player.x,
     player.y,
     player.angle,
-    FLASHLIGHT_HALF_ANGLE,
-    FLASHLIGHT_RANGE
+    beamHalfAngle,
+    beamRange,
+    FLASHLIGHT_RAY_COUNT
   );
 
   updateHud();
@@ -310,7 +331,18 @@ function updateHud() {
   batteryCounterEl.textContent = `${batteriesCollected} / ${totalBatteries}`;
 }
 
-function computeFlashlightMetrics(time) {
+function computeFlashlightMetrics(time, dt = 0) {
+  const target = getTargetBeamMetrics(battery);
+  if (dt > 0) {
+    // Smooth optical bloom when picking up a battery or draining power
+    const beamLerp = 1 - Math.exp(-9.0 * dt);
+    beamHalfAngle += (target.halfAngle - beamHalfAngle) * beamLerp;
+    beamRange += (target.range - beamRange) * beamLerp;
+  } else {
+    beamHalfAngle = target.halfAngle;
+    beamRange = target.range;
+  }
+
   if (!flashlightOn || battery <= 0.01) {
     flashlightIntensity = 0;
     flashlightFlicker = 0;
@@ -499,9 +531,9 @@ function updatePlaying(dt, time) {
     }
   }
 
-  computeFlashlightMetrics(time);
+  computeFlashlightMetrics(time, dt);
 
-  // Raycast thin flashlight beam
+  // Raycast battery-scaled flashlight beam
   const beamActive = flashlightOn && battery > 0.01;
   flashlightPolygon = beamActive
     ? getFlashlightPolygon(
@@ -509,8 +541,9 @@ function updatePlaying(dt, time) {
         player.x,
         player.y,
         player.angle,
-        FLASHLIGHT_HALF_ANGLE,
-        FLASHLIGHT_RANGE
+        beamHalfAngle,
+        beamRange,
+        FLASHLIGHT_RAY_COUNT
       )
     : [];
 
@@ -539,8 +572,8 @@ function updatePlaying(dt, time) {
     ox: player.x,
     oy: player.y,
     angle: player.angle,
-    halfAngle: FLASHLIGHT_HALF_ANGLE,
-    range: FLASHLIGHT_RANGE,
+    halfAngle: beamHalfAngle,
+    range: beamRange,
   };
 
   const monsterResult = updateMonster(monster, player, map, dt, flashlightInfo);
@@ -592,7 +625,7 @@ function updateDying(dt, time) {
   if (monster && typeof monster.animTime === 'number') {
     monster.animTime += dt * 0.35;
   }
-  computeFlashlightMetrics(time);
+  computeFlashlightMetrics(time, dt);
   updateCamera(dt);
 
   if (deathTimer >= DEATH_DURATION) {
@@ -612,16 +645,40 @@ function updateTitlePreview(dt, time) {
     ? map.playerSpawn.angle
     : 0;
   player.angle = baseAngle + Math.sin(time * 0.55) * 0.32;
-  computeFlashlightMetrics(time);
+  computeFlashlightMetrics(time, dt);
   flashlightPolygon = getFlashlightPolygon(
     map,
     player.x,
     player.y,
     player.angle,
-    FLASHLIGHT_HALF_ANGLE,
-    FLASHLIGHT_RANGE
+    beamHalfAngle,
+    beamRange,
+    FLASHLIGHT_RAY_COUNT
   );
   updateCamera(dt);
+}
+
+function setBattery(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return battery;
+  battery = clamp(num, 0, BATTERY_MAX);
+  flashlightOn = battery > 0.01;
+  computeFlashlightMetrics(simTime, 0);
+  if (map && player) {
+    flashlightPolygon = flashlightOn
+      ? getFlashlightPolygon(
+          map,
+          player.x,
+          player.y,
+          player.angle,
+          beamHalfAngle,
+          beamRange,
+          FLASHLIGHT_RAY_COUNT
+        )
+      : [];
+  }
+  updateHud();
+  return battery;
 }
 
 function buildRenderState() {
@@ -632,8 +689,9 @@ function buildRenderState() {
     flashlight: {
       on: flashlightOn && battery > 0.01,
       intensity: flashlightIntensity,
-      halfAngle: FLASHLIGHT_HALF_ANGLE,
-      range: FLASHLIGHT_RANGE,
+      batteryRatio: clamp(battery / BATTERY_MAX, 0, 1),
+      halfAngle: beamHalfAngle,
+      range: beamRange,
       flicker: flashlightFlicker,
       polygon: flashlightPolygon,
     },
@@ -798,6 +856,12 @@ Object.defineProperty(window, '__HORROR_GAME__', {
     get flashlightOn() {
       return flashlightOn && battery > 0.01;
     },
+    get flashlightHalfAngle() {
+      return beamHalfAngle;
+    },
+    get flashlightRange() {
+      return beamRange;
+    },
     get proximity() {
       return proximity;
     },
@@ -846,6 +910,7 @@ Object.defineProperty(window, '__HORROR_GAME__', {
     restartGame,
     toggleFlashlight,
     toggleMute,
+    setBattery,
   }),
 });
 

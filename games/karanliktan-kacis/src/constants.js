@@ -19,9 +19,12 @@ export const SPRINT_DRAIN_PER_SEC = 34;
 export const SPRINT_REGEN_PER_SEC = 18;
 export const SPRINT_REGEN_DELAY = 0.85;
 
-// Ultra-thin Flashlight Cone
-export const FLASHLIGHT_HALF_ANGLE = 0.145;
-export const FLASHLIGHT_RANGE = 420;
+// Dynamic Flashlight Cone (wider & shorter at full battery, narrows as battery drains)
+export const FLASHLIGHT_HALF_ANGLE_MAX = 0.34;
+export const FLASHLIGHT_HALF_ANGLE_MIN = 0.10;
+export const FLASHLIGHT_HALF_ANGLE = FLASHLIGHT_HALF_ANGLE_MAX;
+export const FLASHLIGHT_RANGE = 275;
+export const FLASHLIGHT_RANGE_MIN = 185;
 export const FLASHLIGHT_LOW_THRESHOLD = 25;
 
 // Monster

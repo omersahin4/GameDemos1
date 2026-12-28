@@ -1,4 +1,12 @@
-import { TILE_SIZE, PLAYER_RADIUS, FLASHLIGHT_LOW_THRESHOLD } from './constants.js';
+import {
+  TILE_SIZE,
+  PLAYER_RADIUS,
+  FLASHLIGHT_HALF_ANGLE_MAX,
+  FLASHLIGHT_HALF_ANGLE_MIN,
+  FLASHLIGHT_RANGE,
+  FLASHLIGHT_RANGE_MIN,
+  FLASHLIGHT_LOW_THRESHOLD,
+} from './constants.js';
 import { renderMonsterBody, renderMonsterArmsAndHands } from './monster.js';
 
 function clamp(v, min, max) {
@@ -7,6 +15,12 @@ function clamp(v, min, max) {
 
 function lerp(a, b, t) {
   return a + (b - a) * t;
+}
+
+function normalizeAngle(a) {
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
 }
 
 function hash2D(x, y, seed = 0) {
@@ -45,17 +59,17 @@ function createGrainCanvas() {
   return c;
 }
 
-function createDustPool(count = 64) {
+function createDustPool(count = 84) {
   const rand = createSeededRandom(0.424242);
   const pool = [];
   for (let i = 0; i < count; i++) {
     pool.push({
-      x: (rand() - 0.5) * 900,
-      y: (rand() - 0.5) * 900,
+      x: (rand() - 0.5) * 640,
+      y: (rand() - 0.5) * 640,
       vx: (rand() - 0.5) * 7.5,
       vy: (rand() - 0.5) * 7.5,
-      size: 0.9 + rand() * 1.6,
-      alpha: 0.25 + rand() * 0.55,
+      size: 0.9 + rand() * 1.55,
+      alpha: 0.28 + rand() * 0.55,
       phase: rand() * Math.PI * 2,
     });
   }
@@ -765,9 +779,22 @@ function buildFlashlightPath(ctx, player, polygon, offsetX, offsetY) {
 
 function updateAndDrawDustMotes(ctx, renderer, player, flashlight, effIntensity, dt, time) {
   const pool = renderer.dustPool;
-  const wrapHalf = 460;
+  const maxR = Math.max(80, flashlight.range || FLASHLIGHT_RANGE);
+  const halfAngle = Math.max(0.05, flashlight.halfAngle || FLASHLIGHT_HALF_ANGLE_MAX);
+  const beamAngle = player.angle || 0;
+  const wrapHalf = Math.max(220, maxR + 45);
   const cx = player.x;
   const cy = player.y;
+
+  const widthRatio = clamp(
+    (halfAngle - FLASHLIGHT_HALF_ANGLE_MIN) /
+      Math.max(0.001, FLASHLIGHT_HALF_ANGLE_MAX - FLASHLIGHT_HALF_ANGLE_MIN),
+    0,
+    1
+  );
+  const rCol = Math.round(lerp(244, 224, widthRatio));
+  const gCol = Math.round(lerp(212, 236, widthRatio));
+  const bCol = Math.round(lerp(168, 250, widthRatio));
 
   ctx.save();
   for (let i = 0; i < pool.length; i++) {
@@ -784,15 +811,18 @@ function updateAndDrawDustMotes(ctx, renderer, player, flashlight, effIntensity,
     const dx = p.x - cx;
     const dy = p.y - cy;
     const dist = Math.hypot(dx, dy);
-    const maxR = flashlight.range || 420;
     if (dist > maxR || dist < 14) continue;
 
-    const falloff = 1 - dist / maxR;
+    const angDiff = Math.abs(normalizeAngle(Math.atan2(dy, dx) - beamAngle));
+    if (angDiff > halfAngle * 1.04) continue;
+
+    const radialFalloff = Math.pow(1 - dist / maxR, 1.15);
+    const angularFalloff = clamp(1 - Math.pow(angDiff / Math.max(0.04, halfAngle), 2.2) * 0.72, 0.18, 1);
     const twinkle = 0.55 + 0.45 * Math.sin(time * 2.2 + p.phase);
-    const alpha = p.alpha * falloff * twinkle * effIntensity * 0.52;
+    const alpha = p.alpha * radialFalloff * angularFalloff * twinkle * effIntensity * 0.56;
     if (alpha <= 0.015) continue;
 
-    ctx.fillStyle = `rgba(225, 236, 248, ${alpha.toFixed(3)})`;
+    ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha.toFixed(3)})`;
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
     ctx.fill();
@@ -999,7 +1029,7 @@ export function createRenderer(canvas) {
     lastGrainShift: 0,
     grainOffsetX: 0,
     grainOffsetY: 0,
-    dustPool: createDustPool(68),
+    dustPool: createDustPool(84),
     lastRenderTime: null,
   };
 
@@ -1077,11 +1107,30 @@ export function renderGame(renderer, state, time = 0) {
 
   ctx.restore();
 
-  // === 2. OPPRESSIVE DARKNESS + ULTRA-THIN RAYCASTED FLASHLIGHT COMPOSITE ===
+  // === 2. OPPRESSIVE DARKNESS + DYNAMIC BATTERY-SCALED RAYCASTED FLASHLIGHT COMPOSITE ===
   const intensity = flashlight ? clamp(flashlight.intensity ?? 1, 0, 1) : 0;
   const flicker = flashlight ? clamp(flashlight.flicker ?? 1, 0, 1) : 1;
   const effLight = flashlight && flashlight.on ? intensity * flicker : 0;
-  const isLowBattery = intensity < 0.99 || intensity <= FLASHLIGHT_LOW_THRESHOLD / 100 || flicker < 0.9;
+  const beamHalfAngle = clamp(
+    flashlight && typeof flashlight.halfAngle === 'number'
+      ? flashlight.halfAngle
+      : FLASHLIGHT_HALF_ANGLE_MAX,
+    FLASHLIGHT_HALF_ANGLE_MIN * 0.8,
+    Math.PI * 0.45
+  );
+  const beamBaseRange = Math.max(
+    FLASHLIGHT_RANGE_MIN * 0.75,
+    flashlight && typeof flashlight.range === 'number' ? flashlight.range : FLASHLIGHT_RANGE
+  );
+  const beamRange = beamBaseRange * (0.9 + 0.1 * effLight);
+  const widthRatio = clamp(
+    (beamHalfAngle - FLASHLIGHT_HALF_ANGLE_MIN) /
+      Math.max(0.001, FLASHLIGHT_HALF_ANGLE_MAX - FLASHLIGHT_HALF_ANGLE_MIN),
+    0,
+    1
+  );
+  const isLowBattery =
+    widthRatio < 0.34 || intensity < 0.99 || intensity <= FLASHLIGHT_LOW_THRESHOLD / 100 || flicker < 0.9;
 
   darkCtx.save();
   darkCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1089,44 +1138,66 @@ export function renderGame(renderer, state, time = 0) {
   darkCtx.clearRect(0, 0, viewW, viewH);
 
   // Near-total pitch darkness across the entire facility
-  darkCtx.fillStyle = effLight > 0.01 ? 'rgba(2, 3, 6, 0.985)' : 'rgba(1, 2, 4, 0.993)';
+  darkCtx.fillStyle = effLight > 0.01 ? 'rgba(2, 3, 6, 0.986)' : 'rgba(1, 2, 4, 0.994)';
   darkCtx.fillRect(0, 0, viewW, viewH);
-
-  darkCtx.globalCompositeOperation = 'destination-out';
 
   if (player) {
     const px = player.x - camLeft;
     const py = player.y - camTop;
 
-    // A) Tiny dim personal aura around the survivor (~28px radius, claustrophobic)
+    // A) Dynamic raycasted flashlight beam cutout (strictly wall-clipped, soft optical penumbra edges!)
+    if (effLight > 0.01 && flashlight && Array.isArray(flashlight.polygon) && flashlight.polygon.length >= 2) {
+      darkCtx.save();
+      buildFlashlightPath(darkCtx, player, flashlight.polygon, camLeft, camTop);
+      darkCtx.clip();
+
+      darkCtx.globalCompositeOperation = 'destination-out';
+      const beamGrad = darkCtx.createRadialGradient(px, py, 6, px, py, beamRange);
+      beamGrad.addColorStop(0, `rgba(0, 0, 0, ${(0.99 * effLight).toFixed(3)})`);
+      beamGrad.addColorStop(0.4, `rgba(0, 0, 0, ${(0.955 * effLight).toFixed(3)})`);
+      beamGrad.addColorStop(0.7, `rgba(0, 0, 0, ${(0.64 * effLight).toFixed(3)})`);
+      beamGrad.addColorStop(0.9, `rgba(0, 0, 0, ${(0.20 * effLight).toFixed(3)})`);
+      beamGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+      darkCtx.fillStyle = beamGrad;
+      darkCtx.fillRect(px - beamRange - 4, py - beamRange - 4, beamRange * 2 + 8, beamRange * 2 + 8);
+
+      // Soft polar angular penumbra along the outer 24% of the cone edges (scales cleanly with beamHalfAngle)
+      if (typeof darkCtx.createConicGradient === 'function') {
+        const span = clamp((beamHalfAngle * 2) / (Math.PI * 2), 0.005, 0.95);
+        const edgeDark = lerp(0.56, 0.70, widthRatio);
+        const startAng = (player.angle || 0) - beamHalfAngle;
+        darkCtx.globalCompositeOperation = 'source-over';
+        const conicGrad = darkCtx.createConicGradient(startAng, px, py);
+        conicGrad.addColorStop(0, `rgba(2, 3, 6, ${edgeDark.toFixed(3)})`);
+        conicGrad.addColorStop(span * 0.12, `rgba(2, 3, 6, ${(edgeDark * 0.42).toFixed(3)})`);
+        conicGrad.addColorStop(span * 0.24, 'rgba(2, 3, 6, 0)');
+        conicGrad.addColorStop(span * 0.76, 'rgba(2, 3, 6, 0)');
+        conicGrad.addColorStop(span * 0.88, `rgba(2, 3, 6, ${(edgeDark * 0.42).toFixed(3)})`);
+        conicGrad.addColorStop(span, `rgba(2, 3, 6, ${edgeDark.toFixed(3)})`);
+        if (span + 0.002 < 1) {
+          conicGrad.addColorStop(span + 0.002, `rgba(2, 3, 6, ${edgeDark.toFixed(3)})`);
+        }
+        darkCtx.fillStyle = conicGrad;
+        darkCtx.fillRect(px - beamRange - 4, py - beamRange - 4, beamRange * 2 + 8, beamRange * 2 + 8);
+      }
+
+      darkCtx.restore();
+    }
+
+    // B) Tiny dim personal aura around the survivor (~30px radius, claustrophobic, always clear of edge feather)
+    darkCtx.globalCompositeOperation = 'destination-out';
     const auraR = 30;
     const auraGrad = darkCtx.createRadialGradient(px, py, 5, px, py, auraR);
-    auraGrad.addColorStop(0, 'rgba(0, 0, 0, 0.74)');
-    auraGrad.addColorStop(0.58, 'rgba(0, 0, 0, 0.32)');
+    auraGrad.addColorStop(0, 'rgba(0, 0, 0, 0.76)');
+    auraGrad.addColorStop(0.58, 'rgba(0, 0, 0, 0.34)');
     auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
     darkCtx.fillStyle = auraGrad;
     darkCtx.beginPath();
     darkCtx.arc(px, py, auraR, 0, Math.PI * 2);
     darkCtx.fill();
-
-    // B) Razor-thin raycasted flashlight beam cutout (blocked cleanly by walls!)
-    if (effLight > 0.01 && flashlight && Array.isArray(flashlight.polygon) && flashlight.polygon.length >= 2) {
-      const range = (flashlight.range || 420) * (0.78 + 0.22 * effLight);
-
-      darkCtx.save();
-      buildFlashlightPath(darkCtx, player, flashlight.polygon, camLeft, camTop);
-
-      const beamGrad = darkCtx.createRadialGradient(px, py, 6, px, py, range);
-      beamGrad.addColorStop(0, `rgba(0, 0, 0, ${(0.98 * effLight).toFixed(3)})`);
-      beamGrad.addColorStop(0.42, `rgba(0, 0, 0, ${(0.95 * effLight).toFixed(3)})`);
-      beamGrad.addColorStop(0.76, `rgba(0, 0, 0, ${(0.62 * effLight).toFixed(3)})`);
-      beamGrad.addColorStop(0.94, `rgba(0, 0, 0, ${(0.18 * effLight).toFixed(3)})`);
-      beamGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-      darkCtx.fillStyle = beamGrad;
-      darkCtx.fill();
-      darkCtx.restore();
-    }
+  } else {
+    darkCtx.globalCompositeOperation = 'destination-out';
   }
 
   // C) Faint eerie emerald sliver leaking under the exit door when within ~260px
@@ -1159,27 +1230,58 @@ export function renderGame(renderer, state, time = 0) {
   ctx.translate(-camLeft, -camTop);
 
   if (player && effLight > 0.01 && flashlight && Array.isArray(flashlight.polygon) && flashlight.polygon.length >= 2) {
-    const range = (flashlight.range || 420) * (0.78 + 0.22 * effLight);
     ctx.save();
     buildFlashlightPath(ctx, player, flashlight.polygon, 0, 0);
     ctx.clip();
 
-    // Subtle volumetric cone haze (shifts slightly amber-warm when low battery)
+    // Smoothly blend volumetric beam tint from cool tactical white (full battery) to dim warm tungsten (low battery)
+    const warmMix = isLowBattery ? clamp(1 - widthRatio * 1.4, 0.35, 1) : (1 - widthRatio) * 0.45;
+    const r0 = Math.round(lerp(218, 245, warmMix));
+    const g0 = Math.round(lerp(236, 196, warmMix));
+    const b0 = Math.round(lerp(254, 122, warmMix));
+    const r1 = Math.round(lerp(164, 200, warmMix));
+    const g1 = Math.round(lerp(198, 152, warmMix));
+    const b1 = Math.round(lerp(230, 88, warmMix));
+
     ctx.globalCompositeOperation = 'lighter';
-    const volGrad = ctx.createRadialGradient(player.x, player.y, 6, player.x, player.y, range);
-    if (isLowBattery) {
-      volGrad.addColorStop(0, `rgba(242, 198, 126, ${(0.13 * effLight).toFixed(3)})`);
-      volGrad.addColorStop(0.55, `rgba(195, 152, 92, ${(0.055 * effLight).toFixed(3)})`);
-      volGrad.addColorStop(1, 'rgba(120, 90, 50, 0)');
-    } else {
-      volGrad.addColorStop(0, `rgba(218, 236, 252, ${(0.125 * effLight).toFixed(3)})`);
-      volGrad.addColorStop(0.52, `rgba(165, 198, 228, ${(0.052 * effLight).toFixed(3)})`);
-      volGrad.addColorStop(1, 'rgba(110, 145, 180, 0)');
-    }
+
+    // Outer volumetric cone haze across full raycasted beam
+    const volGrad = ctx.createRadialGradient(player.x, player.y, 6, player.x, player.y, beamRange);
+    volGrad.addColorStop(0, `rgba(${r0}, ${g0}, ${b0}, ${(0.115 * effLight).toFixed(3)})`);
+    volGrad.addColorStop(0.5, `rgba(${r1}, ${g1}, ${b1}, ${(0.048 * effLight).toFixed(3)})`);
+    volGrad.addColorStop(1, `rgba(${r1}, ${g1}, ${b1}, 0)`);
     ctx.fillStyle = volGrad;
     ctx.fillRect(camLeft, camTop, viewW, viewH);
 
-    // Floating dust motes drifting inside the thin beam
+    // Focused inner optical core beam (scales directly with beamHalfAngle & beamRange)
+    const coreHalfAngle = beamHalfAngle * 0.56;
+    const coreRange = beamRange * 0.92;
+    const aim = player.angle || 0;
+    const coreGrad = ctx.createRadialGradient(player.x, player.y, 8, player.x, player.y, coreRange);
+    coreGrad.addColorStop(0, `rgba(${r0}, ${g0}, ${b0}, ${((0.085 + 0.03 * widthRatio) * effLight).toFixed(3)})`);
+    coreGrad.addColorStop(0.45, `rgba(${r0}, ${g0}, ${b0}, ${(0.036 * effLight).toFixed(3)})`);
+    coreGrad.addColorStop(1, `rgba(${r1}, ${g1}, ${b1}, 0)`);
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath();
+    ctx.moveTo(player.x, player.y);
+    ctx.arc(player.x, player.y, coreRange, aim - coreHalfAngle, aim + coreHalfAngle);
+    ctx.closePath();
+    ctx.fill();
+
+    // Crisp tactical flashlight lens emitter flare right at the bulb tip
+    const tipX = player.x + Math.cos(aim) * 18;
+    const tipY = player.y + Math.sin(aim) * 18;
+    const flareR = lerp(16, 26, widthRatio);
+    const flareGrad = ctx.createRadialGradient(tipX, tipY, 1, tipX, tipY, flareR);
+    flareGrad.addColorStop(0, `rgba(${r0}, ${g0}, ${b0}, ${(0.24 * effLight).toFixed(3)})`);
+    flareGrad.addColorStop(0.5, `rgba(${r1}, ${g1}, ${b1}, ${(0.075 * effLight).toFixed(3)})`);
+    flareGrad.addColorStop(1, `rgba(${r1}, ${g1}, ${b1}, 0)`);
+    ctx.fillStyle = flareGrad;
+    ctx.beginPath();
+    ctx.arc(tipX, tipY, flareR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Floating dust motes drifting inside the dynamic beam cone
     updateAndDrawDustMotes(ctx, renderer, player, flashlight, effLight, dt, t);
 
     ctx.restore();

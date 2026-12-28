@@ -12,6 +12,7 @@
     <div class="aura aura-horror"></div>
     <div class="aura aura-pastel"></div>
     <div class="aura aura-rocket"></div>
+    <div class="aura aura-voxel"></div>
     <div class="grid-overlay"></div>
   </div>
 
@@ -23,7 +24,7 @@
       </div>
       <h1 class="portal-title">OYUN MERKEZİ</h1>
       <p class="portal-subtitle">
-        Karanlık koridorlarda gerilimden pastel taşlara ve 2D roket mühendisliğine — oynamak istediğin oyunu seç.
+        Karanlık koridorlarda gerilimden pastel taşlara, roket mühendisliğinden 2D piksel dünyasına — oynamak istediğin oyunu seç.
       </p>
     </header>
 
@@ -460,6 +461,162 @@
           </div>
         </div>
       </article>
+
+      <!-- OYUN 4: PİKSEL DÜNYA -->
+      <article class="game-card card-voxel">
+        <a class="card-preview-link" href="./games/piksel-dunya/index.html" aria-label="Piksel Dünya oyununu aç">
+          <div class="card-preview preview-voxel">
+            <span class="genre-badge badge-voxel">2D SANDBOX / İNŞA</span>
+            <span class="slot-number slot-voxel">OYUN 04</span>
+            <svg class="preview-svg" viewBox="0 0 400 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Piksel Dünya önizleme çizimi">
+              <defs>
+                <linearGradient id="v-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="58%" stop-color="#93c5fd" />
+                  <stop offset="100%" stop-color="#fef3c7" />
+                </linearGradient>
+                <radialGradient id="v-torch-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fde047" stop-opacity="0.72" />
+                  <stop offset="45%" stop-color="#fb923c" stop-opacity="0.32" />
+                  <stop offset="100%" stop-color="#fb923c" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="v-sun-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.85" />
+                  <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <!-- Open-air sky -->
+              <rect width="400" height="210" fill="url(#v-sky)" />
+
+              <!-- Pixel Sun -->
+              <circle cx="332" cy="48" r="34" fill="url(#v-sun-glow)" />
+              <g shape-rendering="crispEdges">
+                <rect x="320" y="36" width="24" height="24" fill="#fde047" />
+                <rect x="324" y="40" width="16" height="16" fill="#fef9c3" />
+              </g>
+
+              <!-- Fluffy pixel clouds -->
+              <g fill="#ffffff" opacity="0.88" shape-rendering="crispEdges">
+                <rect x="44" y="42" width="44" height="12" />
+                <rect x="52" y="34" width="28" height="8" />
+                <rect x="176" y="30" width="52" height="10" />
+                <rect x="188" y="22" width="28" height="8" />
+              </g>
+
+              <!-- Distant parallax mountains & rolling hills -->
+              <polygon points="0,136 52,82 114,136" fill="#64748b" opacity="0.45" />
+              <polygon points="84,136 156,74 228,136" fill="#475569" opacity="0.4" />
+              <polygon points="210,136 286,86 368,136" fill="#64748b" opacity="0.38" />
+              <path d="M0 142 Q90 112 180 132 T400 124 L400 160 L0 160 Z" fill="#22c55e" opacity="0.38" />
+
+              <!-- Pixel Oak Tree (Left) -->
+              <g shape-rendering="crispEdges">
+                <rect x="56" y="88" width="14" height="48" fill="#7c4a26" />
+                <rect x="60" y="88" width="4" height="48" fill="#9a5f32" />
+                <rect x="34" y="64" width="58" height="28" fill="#16a34a" />
+                <rect x="42" y="50" width="42" height="18" fill="#22c55e" />
+                <rect x="50" y="44" width="26" height="10" fill="#4ade80" />
+                <rect x="40" y="70" width="8" height="8" fill="#4ade80" />
+                <rect x="74" y="68" width="10" height="8" fill="#15803d" />
+              </g>
+
+              <!-- Mini Wooden Cabin + Glass Window + Glowing Torch (Right) -->
+              <g shape-rendering="crispEdges">
+                <!-- Background wood wall -->
+                <rect x="268" y="84" width="84" height="52" fill="#6b3e1f" />
+                <!-- Plank roof & walls -->
+                <rect x="260" y="76" width="100" height="10" fill="#b4713c" />
+                <rect x="268" y="68" width="84" height="10" fill="#c78348" />
+                <rect x="268" y="86" width="10" height="50" fill="#a66432" />
+                <rect x="342" y="86" width="10" height="50" fill="#a66432" />
+                <!-- Glass window -->
+                <rect x="286" y="96" width="20" height="18" fill="#bae6fd" stroke="#475569" stroke-width="2" />
+                <rect x="290" y="100" width="6" height="6" fill="#ffffff" opacity="0.7" />
+                <!-- Wooden door -->
+                <rect x="318" y="102" width="16" height="34" fill="#854d27" stroke="#451a03" stroke-width="1.5" />
+                <rect x="329" y="118" width="3" height="3" fill="#fbbf24" />
+              </g>
+
+              <!-- Glowing Torch mounted on ground -->
+              <circle cx="242" cy="116" r="36" fill="url(#v-torch-glow)" />
+              <g shape-rendering="crispEdges">
+                <rect x="240" y="120" width="4" height="16" fill="#7c4a26" />
+                <rect x="239" y="114" width="6" height="6" fill="#f97316" />
+                <rect x="240" y="112" width="4" height="5" fill="#fde047" />
+              </g>
+
+              <!-- Tiny Pixel Adventurer holding Pickaxe -->
+              <g shape-rendering="crispEdges" transform="translate(164, 96)">
+                <!-- Hair & Head -->
+                <rect x="4" y="0" width="12" height="5" fill="#5c3317" />
+                <rect x="4" y="5" width="12" height="9" fill="#fed7aa" />
+                <rect x="12" y="8" width="2" height="2" fill="#0f172a" />
+                <!-- Teal Explorer Tunic & Belt -->
+                <rect x="3" y="14" width="14" height="12" fill="#0d9488" />
+                <rect x="3" y="23" width="14" height="3" fill="#78350f" />
+                <!-- Pants & Boots -->
+                <rect x="4" y="26" width="5" height="10" fill="#334155" />
+                <rect x="11" y="26" width="5" height="10" fill="#1e293b" />
+                <rect x="3" y="36" width="6" height="4" fill="#451a03" />
+                <rect x="11" y="36" width="6" height="4" fill="#451a03" />
+                <!-- Pixel Pickaxe -->
+                <rect x="18" y="14" width="3" height="14" fill="#925d36" transform="rotate(-28 18 14)" />
+                <rect x="14" y="7" width="14" height="4" fill="#38bdf8" />
+                <rect x="26" y="10" width="4" height="4" fill="#0284c7" />
+              </g>
+
+              <!-- Layered Pixel Block Terrain (Grass -> Dirt -> Stone + Ores) -->
+              <g shape-rendering="crispEdges">
+                <!-- Grass Top Row -->
+                <rect x="0" y="136" width="400" height="8" fill="#4ade80" />
+                <rect x="0" y="144" width="400" height="4" fill="#22c55e" />
+                <!-- Dirt Layer -->
+                <rect x="0" y="148" width="400" height="24" fill="#925d36" />
+                <rect x="18" y="152" width="10" height="6" fill="#744625" />
+                <rect x="92" y="158" width="12" height="6" fill="#744625" />
+                <rect x="176" y="152" width="14" height="6" fill="#a97045" />
+                <rect x="284" y="160" width="12" height="6" fill="#744625" />
+                <!-- Deep Stone Layer -->
+                <rect x="0" y="172" width="400" height="38" fill="#64748b" />
+                <rect x="0" y="172" width="400" height="4" fill="#475569" />
+                <rect x="32" y="182" width="16" height="10" fill="#475569" />
+                <rect x="144" y="188" width="18" height="10" fill="#475569" />
+                <rect x="260" y="180" width="16" height="12" fill="#475569" />
+                <!-- Glowing Diamond & Gold Ore Flecks -->
+                <rect x="78" y="186" width="6" height="6" fill="#38bdf8" />
+                <rect x="86" y="192" width="5" height="5" fill="#7dd3fc" />
+                <rect x="210" y="184" width="6" height="6" fill="#fbbf24" />
+                <rect x="218" y="190" width="5" height="5" fill="#fde047" />
+                <rect x="334" y="188" width="6" height="6" fill="#38bdf8" />
+              </g>
+            </svg>
+          </div>
+        </a>
+
+        <div class="card-body">
+          <div class="card-head-row">
+            <h2 class="card-title">Piksel Dünya</h2>
+            <div id="piksel-progress-badge" class="progress-badge progress-badge-voxel hidden" aria-live="polite"></div>
+          </div>
+          <p class="card-desc">
+            Orman, çöl ve karlı dağlarda blok kır, cevher topla, meşale ve kapılarla kendi evini inşa et! Dinamik gece-gündüz ve üretim sistemi.
+          </p>
+          <ul class="tag-list" aria-label="Özellikler">
+            <li class="tag tag-voxel">Blok Kır &amp; Yap</li>
+            <li class="tag tag-voxel">3 Biyom</li>
+            <li class="tag tag-voxel">Craft &amp; Meşale</li>
+          </ul>
+          <div class="card-footer">
+            <a class="play-btn play-btn-voxel" href="./games/piksel-dunya/index.html">
+              <span>OYNA</span>
+              <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 10h11m-4.5-4.5L15.5 10l-4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </article>
     </main>
 
     <footer class="portal-footer">
@@ -563,6 +720,38 @@
           if (parts.length > 0) {
             badgeEl.textContent = parts.join(' • ');
             badgeEl.title = `Rekor irtifa: ${highScore} m, Puan: ${points} P${flights > 0 ? ` (${flights} uçuş)` : ''}`;
+            badgeEl.classList.remove('hidden');
+          } else {
+            badgeEl.classList.add('hidden');
+          }
+        } catch (_err) {
+          badgeEl.classList.add('hidden');
+        }
+      }
+
+      updateBadge();
+      window.addEventListener('pageshow', updateBadge);
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === STORAGE_KEY) updateBadge();
+      });
+    })();
+
+    (function renderVoxelGameProgress() {
+      const STORAGE_KEY = 'piksel_dunya_v1';
+      const badgeEl = document.getElementById('piksel-progress-badge');
+      if (!badgeEl) return;
+
+      function updateBadge() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            badgeEl.classList.add('hidden');
+            return;
+          }
+          const data = JSON.parse(raw);
+          if (data && typeof data === 'object') {
+            badgeEl.textContent = '💾 Kayıtlı Dünya';
+            badgeEl.title = 'Kayıtlı Piksel Dünya haritan devam etmeye hazır';
             badgeEl.classList.remove('hidden');
           } else {
             badgeEl.classList.add('hidden');

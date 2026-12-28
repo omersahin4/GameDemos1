@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Piksel Dünya — 2D Sandbox</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' rx='2' fill='%231e293b'/%3E%3Crect x='2' y='2' width='12' height='4' fill='%234ade80'/%3E%3Crect x='2' y='5' width='4' height='2' fill='%2322c55e'/%3E%3Crect x='10' y='5' width='4' height='2' fill='%2322c55e'/%3E%3Crect x='2' y='6' width='12' height='8' fill='%23925d36'/%3E%3Crect x='4' y='8' width='2' height='2' fill='%23744625'/%3E%3Crect x='10' y='10' width='2' height='2' fill='%23744625'/%3E%3Crect x='7' y='11' width='2' height='2' fill='%23a97045'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="Piksel Dünya 2D Sandbox Alanı"></canvas>
+
+  <!-- Minimal Translucent Top HUD Bar -->
+  <header class="top-bar" role="banner">
+    <div class="bar-group bar-left">
+      <a class="hud-pill hud-btn back-btn" href="../../index.html" title="Oyun Merkezine Dön">
+        <span aria-hidden="true">←</span>
+        <span>Oyun Merkezi</span>
+      </a>
+      <div class="hud-pill game-title-pill">
+        <span class="title-cube" aria-hidden="true"></span>
+        <span>PİKSEL DÜNYA</span>
+      </div>
+    </div>
+
+    <div class="bar-group bar-center">
+      <div class="hud-pill biome-pill" id="biome-badge" aria-live="polite">
+        <span id="biome-icon" aria-hidden="true">🌲</span>
+        <span id="biome-name">Yeşil Orman</span>
+      </div>
+      <button
+        class="hud-pill hud-btn time-btn"
+        id="time-btn"
+        type="button"
+        title="Zamanı +6 saat ilerletmek için tıkla"
+      >
+        <span id="time-icon" aria-hidden="true">☀️</span>
+        <span id="time-label">Gündüz</span>
+      </button>
+    </div>
+
+    <div class="bar-group bar-right">
+      <button class="hud-pill hud-btn craft-btn" id="craft-btn" type="button" title="Üretim ve Envanter (C)">
+        <span aria-hidden="true">🛠</span>
+        <span>Craft</span>
+        <kbd>C</kbd>
+      </button>
+      <button class="hud-pill hud-btn save-btn" id="save-btn" type="button" title="Dünyayı Kaydet">
+        <span aria-hidden="true">💾</span>
+        <span>Kaydet</span>
+      </button>
+      <button class="hud-pill hud-btn new-world-btn" id="new-world-btn" type="button" title="Yeni Dünya Oluştur">
+        <span aria-hidden="true">🌍</span>
+        <span id="new-world-label">Yeni Dünya</span>
+      </button>
+      <button
+        class="hud-pill hud-btn icon-btn"
+        id="mute-btn"
+        type="button"
+        aria-label="Sesi aç veya kapat"
+        title="Ses Aç/Kapat"
+      >🔊</button>
+    </div>
+  </header>
+
+  <!-- Floating Toast Feedback -->
+  <div class="toast-banner hidden" id="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- Bottom 9-Slot Hotbar Dock -->
+  <section class="hotbar-dock" aria-label="Hızlı Erişim Çubuğu">
+    <div class="selected-item-name" id="selected-item-name">Ahşap Kazma</div>
+    <div class="hotbar" id="hotbar" role="toolbar" aria-label="9 Slotlu Hotbar"></div>
+    <div class="controls-hint">
+      A/D: Yürü • Space: Zıpla • Sol Tık: Kır • Sağ Tık: Koy/Kapı • C: Craft
+    </div>
+  </section>
+
+  <!-- Craft & Inventory Modal -->
+  <div class="modal-backdrop hidden" id="craft-modal" role="dialog" aria-modal="true" aria-labelledby="craft-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="craft-modal-title">🛠 Envanter &amp; Üretim</h2>
+          <p class="modal-subtitle">İki slota sırayla tıklayarak eşyalarını düzenle, sağdan yeni eşyalar üret.</p>
+        </div>
+        <button class="modal-close-btn" id="close-craft-btn" type="button" aria-label="Pencereyi kapat">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Left Column: 27-Slot Inventory -->
+        <section class="inventory-column" aria-label="Envanter">
+          <div class="section-heading">
+            <span>Envanter</span>
+            <span class="section-badge" id="swap-hint">Taşımak için slot seç</span>
+          </div>
+
+          <div class="inv-group-label">Hızlı Erişim (1–9)</div>
+          <div class="inv-grid inv-grid-hotbar" id="modal-hotbar-grid"></div>
+
+          <div class="inv-group-label">Çanta (18 Slot)</div>
+          <div class="inv-grid inv-grid-bag" id="modal-bag-grid"></div>
+        </section>
+
+        <!-- Right Column: Crafting Recipes -->
+        <section class="craft-column" aria-label="Üretim Tarifleri">
+          <div class="section-heading">
+            <span>Üretim (Craft)</span>
+            <div class="craft-tabs" id="craft-tabs" role="tablist">
+              <button class="craft-tab active" data-cat="all" type="button" role="tab" aria-selected="true">Tümü</button>
+              <button class="craft-tab" data-cat="yapi" type="button" role="tab" aria-selected="false">Yapı</button>
+              <button class="craft-tab" data-cat="duvar" type="button" role="tab" aria-selected="false">Duvar</button>
+              <button class="craft-tab" data-cat="alet" type="button" role="tab" aria-selected="false">Alet</button>
+            </div>
+          </div>
+
+          <div class="recipe-list" id="recipe-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

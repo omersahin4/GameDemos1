@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OYUN MERKEZİ — AgyDemo Arcade</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f59e0b'/%3E%3Cstop offset='50%25' stop-color='%23ec4899'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%230b1020'/%3E%3Crect x='2' y='2' width='28' height='28' rx='6' fill='none' stroke='url(%23g)' stroke-width='2'/%3E%3Cpath d='M10 15h4m-2-2v4m7-2.5h.01M21.5 17h.01' stroke='%23f8fafc' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M9 11h14a3 3 0 0 1 2.9 3.7l-1 4.2A2.6 2.6 0 0 1 22.4 21a2.5 2.5 0 0 1-2-.9L19 18.5h-6l-1.4 1.6a2.5 2.5 0 0 1-2 .9 2.6 2.6 0 0 1-2.5-2.1l-1-4.2A3 3 0 0 1 9 11z' fill='none' stroke='url(%23g)' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./portal.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="aura aura-horror"></div>
+    <div class="aura aura-pastel"></div>
+    <div class="aura aura-rocket"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <div class="portal-shell">
+    <header class="portal-header">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>AGYDEMO ARCADE</span>
+      </div>
+      <h1 class="portal-title">OYUN MERKEZİ</h1>
+      <p class="portal-subtitle">
+        Karanlık koridorlarda gerilimden pastel taşlara ve 2D roket mühendisliğine — oynamak istediğin oyunu seç.
+      </p>
+    </header>
+
+    <main class="games-grid" aria-label="Oyun Koleksiyonu">
+      <!-- OYUN 1: KARANLIKTAN KAÇIŞ -->
+      <article class="game-card card-horror">
+        <a class="card-preview-link" href="./games/karanliktan-kacis/index.html" aria-label="Karanlıktan Kaçış oyununu aç">
+          <div class="card-preview preview-horror">
+            <span class="genre-badge badge-horror">2D KORKU</span>
+            <span class="slot-number">OYUN 01</span>
+            <svg class="preview-svg" viewBox="0 0 400 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Karanlıktan Kaçış önizleme çizimi">
+              <defs>
+                <radialGradient id="h-dark" cx="30%" cy="62%" r="72%">
+                  <stop offset="0%" stop-color="#171b26" />
+                  <stop offset="55%" stop-color="#090b11" />
+                  <stop offset="100%" stop-color="#030407" />
+                </radialGradient>
+                <linearGradient id="h-beam" x1="0%" y1="60%" x2="100%" y2="35%">
+                  <stop offset="0%" stop-color="#fff0ba" stop-opacity="0.92" />
+                  <stop offset="45%" stop-color="#f3c65d" stop-opacity="0.34" />
+                  <stop offset="100%" stop-color="#f3c65d" stop-opacity="0" />
+                </linearGradient>
+                <radialGradient id="h-exit-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#42c98b" stop-opacity="0.65" />
+                  <stop offset="100%" stop-color="#42c98b" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="h-red-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#d93636" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#d93636" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <!-- Background void & faint floor tiles -->
+              <rect width="400" height="210" fill="url(#h-dark)" />
+              <g stroke="#1b2232" stroke-width="1" opacity="0.5">
+                <path d="M0 42H400M0 84H400M0 126H400M0 168H400" />
+                <path d="M50 0V210M100 0V210M150 0V210M200 0V210M250 0V210M300 0V210M350 0V210" />
+              </g>
+
+              <!-- Corridor walls -->
+              <rect x="0" y="0" width="400" height="26" fill="#05060a" />
+              <rect x="0" y="182" width="400" height="28" fill="#05060a" />
+              <line x1="0" y1="26" x2="400" y2="26" stroke="#262f42" stroke-width="1.5" />
+              <line x1="0" y1="182" x2="400" y2="182" stroke="#262f42" stroke-width="1.5" />
+
+              <!-- Distant green exit door -->
+              <circle cx="352" cy="86" r="44" fill="url(#h-exit-glow)" />
+              <rect x="338" y="64" width="28" height="44" rx="3" fill="#0d231b" stroke="#42c98b" stroke-width="1.6" />
+              <text x="352" y="81" text-anchor="middle" fill="#79ebb6" font-size="8.5" font-family="monospace" font-weight="700" letter-spacing="1">ÇIKIŞ</text>
+              <line x1="345" y1="88" x2="359" y2="88" stroke="#42c98b" stroke-width="1.2" opacity="0.7" />
+
+              <!-- Thin flashlight beam cone -->
+              <polygon points="88,128 346,56 346,120" fill="url(#h-beam)" />
+              <polygon points="88,128 310,74 310,104" fill="#fff3c4" opacity="0.16" />
+
+              <!-- Floor guide arrows illuminated inside the beam -->
+              <g fill="none" stroke="#f3c65d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.72">
+                <path d="M168 108l10-4-10-4" />
+                <path d="M214 99l10-4-10-4" />
+                <path d="M260 90l10-4-10-4" />
+              </g>
+
+              <!-- Glowing battery pickup in beam -->
+              <g transform="translate(225, 114)">
+                <rect x="0" y="3" width="18" height="10" rx="2" fill="#2c220c" stroke="#f3c65d" stroke-width="1.4" />
+                <rect x="18" y="6" width="2.5" height="4" rx="0.8" fill="#f3c65d" />
+                <rect x="3" y="5.5" width="9" height="5" rx="0.8" fill="#f3c65d" />
+              </g>
+
+              <!-- Player silhouette -->
+              <circle cx="76" cy="130" r="14" fill="#182030" stroke="#7d8ba3" stroke-width="1.8" />
+              <circle cx="80" cy="128" r="5" fill="#d9e3f5" opacity="0.85" />
+              <rect x="85" y="125" width="10" height="5" rx="1.5" fill="#f3c65d" transform="rotate(-10 85 125)" />
+
+              <!-- Eerie reaching shadow hands from darkness -->
+              <circle cx="290" cy="166" r="46" fill="url(#h-red-glow)" />
+              <g fill="none" stroke="#0c0508" stroke-width="8" stroke-linecap="round">
+                <path d="M312 198 C292 172, 266 154, 240 144" />
+                <path d="M266 204 C248 182, 224 168, 200 160" />
+                <path d="M160 14 C180 42, 202 58, 224 68" />
+              </g>
+              <g fill="none" stroke="#c73232" stroke-width="1.5" stroke-linecap="round" opacity="0.82">
+                <!-- Lower right reaching hand & claws -->
+                <path d="M312 198 C292 172, 266 154, 240 144" />
+                <path d="M240 144 L228 136 M240 144 L225 144 M240 144 L229 152 M242 146 L235 157" />
+                <!-- Secondary lower arm -->
+                <path d="M266 204 C248 182, 224 168, 200 160" opacity="0.65" />
+                <path d="M200 160 L189 154 M200 160 L188 162 M200 160 L192 169" opacity="0.65" />
+                <!-- Top creeping hand -->
+                <path d="M160 14 C180 42, 202 58, 224 68" opacity="0.72" />
+                <path d="M224 68 L235 67 M224 68 L233 75 M224 68 L227 79" opacity="0.72" />
+              </g>
+
+              <!-- Faint glowing monster eyes in the deep shadow -->
+              <g opacity="0.9">
+                <circle cx="308" cy="154" r="2.3" fill="#ff4d4d" />
+                <circle cx="318" cy="151" r="2.3" fill="#ff4d4d" />
+              </g>
+            </svg>
+          </div>
+        </a>
+
+        <div class="card-body">
+          <div class="card-head-row">
+            <h2 class="card-title">Karanlıktan Kaçış</h2>
+          </div>
+          <p class="card-desc">
+            İnce el feneri ışığınla zifiri karanlık koridorlarda yolunu bul. Pilleri topla, enerjini yönet ve gölgelerden uzanan kollara yakalanmadan çıkışa ulaş.
+          </p>
+          <ul class="tag-list" aria-label="Özellikler">
+            <li class="tag">İnce El Feneri</li>
+            <li class="tag">Tek Vuruş Ölüm</li>
+            <li class="tag">Pil &amp; Koşu</li>
+          </ul>
+          <div class="card-footer">
+            <a class="play-btn play-btn-horror" href="./games/karanliktan-kacis/index.html">
+              <span>OYNA</span>
+              <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 10h11m-4.5-4.5L15.5 10l-4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- OYUN 2: RENKLİ ÜÇLÜ TAŞLAR -->
+      <article class="game-card card-pastel">
+        <a class="card-preview-link" href="./games/uclu-taslar/index.html" aria-label="Renkli Üçlü Taşlar oyununu aç">
+          <div class="card-preview preview-pastel">
+            <span class="genre-badge badge-pastel">BULMACA / EŞLEŞTİRME</span>
+            <span class="slot-number slot-pastel">OYUN 02</span>
+            <svg class="preview-svg" viewBox="0 0 400 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Renkli Üçlü Taşlar önizleme çizimi">
+              <defs>
+                <linearGradient id="p-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffe7f3" />
+                  <stop offset="48%" stop-color="#e9f5ff" />
+                  <stop offset="100%" stop-color="#e8fdf2" />
+                </linearGradient>
+                <linearGradient id="p-tray" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
+                  <stop offset="100%" stop-color="#dbeafe" stop-opacity="0.88" />
+                </linearGradient>
+                <filter id="tile-shadow" x="-20%" y="-20%" width="140%" height="150%">
+                  <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#58658a" flood-opacity="0.22" />
+                </filter>
+              </defs>
+
+              <!-- Soft candy pastel backdrop -->
+              <rect width="400" height="210" fill="url(#p-bg)" />
+              <circle cx="58" cy="40" r="54" fill="#ffb8d9" opacity="0.26" />
+              <circle cx="348" cy="48" r="62" fill="#9ae6ff" opacity="0.28" />
+              <circle cx="290" cy="145" r="48" fill="#b7f7d4" opacity="0.3" />
+
+              <!-- Layer 1 (Back / shadow tiles) -->
+              <g opacity="0.88">
+                <g transform="translate(106, 40)">
+                  <rect x="0" y="6" width="44" height="44" rx="10" fill="#c7d6f2" />
+                  <rect x="0" y="0" width="44" height="44" rx="10" fill="#e6eeff" stroke="#ffffff" stroke-width="1.8" />
+                  <circle cx="22" cy="22" r="9" fill="#4c7dff" opacity="0.72" />
+                </g>
+                <g transform="translate(250, 40)">
+                  <rect x="0" y="6" width="44" height="44" rx="10" fill="#bfe7cf" />
+                  <rect x="0" y="0" width="44" height="44" rx="10" fill="#ddf9e8" stroke="#ffffff" stroke-width="1.8" />
+                  <circle cx="19" cy="20" r="5" fill="#22b573" opacity="0.72" />
+                  <circle cx="26" cy="20" r="5" fill="#22b573" opacity="0.72" />
+                  <circle cx="22.5" cy="26" r="5" fill="#22b573" opacity="0.72" />
+                </g>
+              </g>
+
+              <!-- Layer 2 (Mid tiles) -->
+              <g filter="url(#tile-shadow)">
+                <!-- Strawberry tile -->
+                <g transform="translate(132, 54)">
+                  <rect x="0" y="6" width="48" height="48" rx="11" fill="#f7b7c9" />
+                  <rect x="0" y="0" width="48" height="48" rx="11" fill="#ffe4ec" stroke="#ffffff" stroke-width="2" />
+                  <rect x="4" y="3" width="40" height="12" rx="6" fill="#ffffff" opacity="0.55" />
+                  <path d="M24 14 C16 14 14 23 24 35 C34 23 32 14 24 14 Z" fill="#ff4d79" />
+                  <path d="M20 14 Q24 9 28 14" fill="none" stroke="#28b872" stroke-width="2.6" stroke-linecap="round" />
+                  <circle cx="21" cy="21" r="1.1" fill="#ffe4ec" />
+                  <circle cx="26" cy="23" r="1.1" fill="#ffe4ec" />
+                  <circle cx="23" cy="27" r="1.1" fill="#ffe4ec" />
+                </g>
+
+                <!-- Gem tile -->
+                <g transform="translate(220, 54)">
+                  <rect x="0" y="6" width="48" height="48" rx="11" fill="#a7dfee" />
+                  <rect x="0" y="0" width="48" height="48" rx="11" fill="#dcf9ff" stroke="#ffffff" stroke-width="2" />
+                  <rect x="4" y="3" width="40" height="12" rx="6" fill="#ffffff" opacity="0.58" />
+                  <polygon points="24,11 35,20 24,36 13,20" fill="#12b5e5" />
+                  <polygon points="24,11 30,20 24,36 18,20" fill="#67dcff" opacity="0.7" />
+                </g>
+              </g>
+
+              <!-- Layer 3 (Top hero center tile — golden star) -->
+              <g filter="url(#tile-shadow)" transform="translate(176, 36)">
+                <rect x="0" y="7" width="52" height="52" rx="12" fill="#f2cf7e" />
+                <rect x="0" y="0" width="52" height="52" rx="12" fill="#fff6d6" stroke="#ffffff" stroke-width="2.2" />
+                <rect x="5" y="4" width="42" height="13" rx="6" fill="#ffffff" opacity="0.65" />
+                <polygon points="26,11 30.2,20.2 40,21.4 32.8,28.1 34.6,37.8 26,33 17.4,37.8 19.2,28.1 12,21.4 21.8,20.2" fill="#ffb21a" />
+                <circle cx="26" cy="24" r="3.2" fill="#ffe38c" />
+              </g>
+
+              <!-- Sparkles around top tile -->
+              <g fill="#ffb21a" opacity="0.9">
+                <path d="M244 28 l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" />
+                <path d="M160 28 l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z" fill="#ff70a6" />
+              </g>
+
+              <!-- 7-Slot Glossy Tray -->
+              <g transform="translate(46, 138)">
+                <rect x="0" y="4" width="308" height="54" rx="16" fill="#9fb6d8" opacity="0.35" />
+                <rect x="0" y="0" width="308" height="52" rx="15" fill="url(#p-tray)" stroke="#ffffff" stroke-width="2" />
+                <!-- 7 Slots -->
+                <g fill="#e8f0fe" stroke="#cddbf3" stroke-width="1.2">
+                  <rect x="10" y="8" width="36" height="36" rx="8" />
+                  <rect x="52" y="8" width="36" height="36" rx="8" />
+                  <rect x="94" y="8" width="36" height="36" rx="8" />
+                  <rect x="136" y="8" width="36" height="36" rx="8" />
+                  <rect x="178" y="8" width="36" height="36" rx="8" />
+                  <rect x="220" y="8" width="36" height="36" rx="8" />
+                  <rect x="262" y="8" width="36" height="36" rx="8" />
+                </g>
+
+                <!-- 3 Matching Sakura/Heart Tiles inside Tray Slots 1-3 -->
+                <g transform="translate(10, 8)">
+                  <rect width="36" height="36" rx="8" fill="#ffe4ec" stroke="#ff70a6" stroke-width="1.5" />
+                  <path d="M18 11 C13 11 11 17 18 26 C25 17 23 11 18 11 Z" fill="#ff4d79" />
+                </g>
+                <g transform="translate(52, 8)">
+                  <rect width="36" height="36" rx="8" fill="#ffe4ec" stroke="#ff70a6" stroke-width="1.5" />
+                  <path d="M18 11 C13 11 11 17 18 26 C25 17 23 11 18 11 Z" fill="#ff4d79" />
+                </g>
+                <g transform="translate(94, 8)">
+                  <rect width="36" height="36" rx="8" fill="#ffe4ec" stroke="#ff70a6" stroke-width="1.5" />
+                  <path d="M18 11 C13 11 11 17 18 26 C25 17 23 11 18 11 Z" fill="#ff4d79" />
+                </g>
+                <!-- 4th tile in Tray Slot 4 -->
+                <g transform="translate(136, 8)">
+                  <rect width="36" height="36" rx="8" fill="#f1e6ff" stroke="#b993ff" stroke-width="1.4" />
+                  <path d="M18 26 C18 26 10 20.5 10 15.2 A4.3 4.3 0 0 1 18 13.4 A4.3 4.3 0 0 1 26 15.2 C26 20.5 18 26 18 26 Z" fill="#9b6bff" />
+                </g>
+              </g>
+            </svg>
+          </div>
+        </a>
+
+        <div class="card-body">
+          <div class="card-head-row">
+            <h2 class="card-title">Renkli Üçlü Taşlar</h2>
+            <div id="uclu-progress-badge" class="progress-badge hidden" aria-live="polite"></div>
+          </div>
+          <p class="card-desc">
+            Katmanlı pastel taşları seçip 7'li tepsiye diz, aynı 3 taşı eşleştirerek patlat! İpucu, geri alma ve karıştırma güçleriyle 15 bölümü yıldızlarla tamamla.
+          </p>
+          <ul class="tag-list" aria-label="Özellikler">
+            <li class="tag tag-pastel">3'lü Tepsi</li>
+            <li class="tag tag-pastel">15 Bölüm</li>
+            <li class="tag tag-pastel">ASMR Sesler</li>
+          </ul>
+          <div class="card-footer">
+            <a class="play-btn play-btn-pastel" href="./games/uclu-taslar/index.html">
+              <span>OYNA</span>
+              <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 10h11m-4.5-4.5L15.5 10l-4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- OYUN 3: ROKET ATÖLYESİ -->
+      <article class="game-card card-rocket">
+        <a class="card-preview-link" href="./games/roket-atolyesi/index.html" aria-label="Roket Atölyesi oyununu aç">
+          <div class="card-preview preview-rocket">
+            <span class="genre-badge badge-rocket">2D FİZİK / ROKET</span>
+            <span class="slot-number slot-rocket">OYUN 03</span>
+            <svg class="preview-svg" viewBox="0 0 400 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Roket Atölyesi önizleme çizimi">
+              <defs>
+                <linearGradient id="r-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#071326" />
+                  <stop offset="52%" stop-color="#0c2344" />
+                  <stop offset="100%" stop-color="#091a34" />
+                </linearGradient>
+                <linearGradient id="r-flame" x1="50%" y1="0%" x2="50%" y2="100%">
+                  <stop offset="0%" stop-color="#fff8d6" />
+                  <stop offset="35%" stop-color="#ffaa2b" />
+                  <stop offset="72%" stop-color="#ff5a36" stop-opacity="0.88" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="r-spray" x1="50%" y1="0%" x2="50%" y2="100%">
+                  <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.85" />
+                  <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.35" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="r-body" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#cbd5e1" />
+                  <stop offset="45%" stop-color="#f8fafc" />
+                  <stop offset="100%" stop-color="#94a3b8" />
+                </linearGradient>
+                <radialGradient id="r-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ff8c2b" stop-opacity="0.42" />
+                  <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.16" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <!-- Blueprint drafting background -->
+              <rect width="400" height="210" fill="url(#r-bg)" />
+
+              <!-- Minor & Major blueprint grid -->
+              <g stroke="#38bdf8" stroke-width="0.6" opacity="0.12">
+                <path d="M0 21H400M0 42H400M0 63H400M0 84H400M0 105H400M0 126H400M0 147H400M0 168H400M0 189H400" />
+                <path d="M25 0V210M50 0V210M75 0V210M100 0V210M125 0V210M150 0V210M175 0V210M200 0V210M225 0V210M250 0V210M275 0V210M300 0V210M325 0V210M350 0V210M375 0V210" />
+              </g>
+              <g stroke="#60a5fa" stroke-width="0.9" opacity="0.22">
+                <path d="M0 42H400M0 105H400M0 168H400" />
+                <path d="M100 0V210M200 0V210M300 0V210" />
+              </g>
+
+              <!-- Subtle high-altitude stars -->
+              <g fill="#e0f2fe" opacity="0.7">
+                <circle cx="48" cy="54" r="1.2" />
+                <circle cx="92" cy="36" r="1.5" />
+                <circle cx="148" cy="48" r="1" />
+                <circle cx="284" cy="34" r="1.4" />
+                <circle cx="322" cy="52" r="1.1" />
+                <circle cx="72" cy="86" r="1" opacity="0.5" />
+              </g>
+
+              <!-- Altitude ruler on right side -->
+              <g font-family="monospace" font-size="8.5" fill="#7dd3fc" opacity="0.72">
+                <line x1="344" y1="36" x2="344" y2="192" stroke="#38bdf8" stroke-width="1" opacity="0.45" />
+                <line x1="336" y1="44" x2="344" y2="44" stroke="#7dd3fc" stroke-width="1.2" />
+                <text x="349" y="47">2500m</text>
+                <line x1="338" y1="84" x2="344" y2="84" stroke="#7dd3fc" stroke-width="1" />
+                <text x="349" y="87">1500m</text>
+                <line x1="338" y1="124" x2="344" y2="124" stroke="#7dd3fc" stroke-width="1" />
+                <text x="349" y="127">500m</text>
+                <line x1="336" y1="164" x2="344" y2="164" stroke="#fbbf24" stroke-width="1.4" />
+                <text x="349" y="167" fill="#fde68a">100m</text>
+                <line x1="338" y1="188" x2="344" y2="188" stroke="#7dd3fc" stroke-width="1" />
+                <text x="349" y="191">0m</text>
+              </g>
+
+              <!-- Dashed launch trajectory arc & blueprint crosshair -->
+              <path d="M124 202 Q168 140 228 48" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.55" />
+              <circle cx="88" cy="144" r="24" fill="none" stroke="#38bdf8" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.32" />
+              <line x1="88" y1="115" x2="88" y2="173" stroke="#38bdf8" stroke-width="0.8" opacity="0.28" />
+              <line x1="59" y1="144" x2="117" y2="144" stroke="#38bdf8" stroke-width="0.8" opacity="0.28" />
+
+              <!-- Blueprint CoM / CoP technical callouts -->
+              <g font-family="monospace" font-size="8" font-weight="700">
+                <circle cx="110" cy="96" r="4.5" fill="none" stroke="#fbbf24" stroke-width="1.4" />
+                <circle cx="110" cy="96" r="1.6" fill="#fbbf24" />
+                <line x1="115" y1="96" x2="150" y2="96" stroke="#fbbf24" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.7" />
+                <text x="74" y="99" fill="#fde68a">CoM</text>
+
+                <circle cx="110" cy="126" r="4.5" fill="none" stroke="#38bdf8" stroke-width="1.4" />
+                <circle cx="110" cy="126" r="1.6" fill="#38bdf8" />
+                <line x1="115" y1="126" x2="144" y2="126" stroke="#38bdf8" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.7" />
+                <text x="74" y="129" fill="#7dd3fc">CoP</text>
+              </g>
+
+              <!-- Exhaust glow behind rocket -->
+              <circle cx="176" cy="142" r="52" fill="url(#r-glow)" />
+
+              <!-- Model Rocket ascending along trajectory -->
+              <g transform="translate(206, 98) rotate(24)">
+                <!-- Water mist & flame exhaust plume -->
+                <path d="M-11 42 C-17 72, -13 102, 0 124 C13 102, 17 72, 11 42 Z" fill="url(#r-spray)" />
+                <path d="M-7 42 C-10 66, -6 88, 0 104 C6 88, 10 66, 7 42 Z" fill="url(#r-flame)" />
+                <path d="M-3.5 42 C-4 56, -2 68, 0 78 C2 68, 4 56, 3.5 42 Z" fill="#ffffff" opacity="0.88" />
+                <!-- Spray droplets -->
+                <g fill="#bae6fd" opacity="0.75">
+                  <circle cx="-13" cy="64" r="1.8" />
+                  <circle cx="14" cy="70" r="1.5" />
+                  <circle cx="-9" cy="88" r="1.3" />
+                  <circle cx="11" cy="92" r="1.6" />
+                </g>
+
+                <!-- Aerodynamic Fins -->
+                <polygon points="-10,14 -26,38 -10,36" fill="#0284c7" stroke="#bae6fd" stroke-width="1.1" />
+                <polygon points="10,14 26,38 10,36" fill="#0284c7" stroke="#bae6fd" stroke-width="1.1" />
+                <rect x="-1.5" y="18" width="3" height="20" rx="1" fill="#38bdf8" />
+
+                <!-- Motor nozzle -->
+                <polygon points="-6,36 6,36 8,43 -8,43" fill="#475569" stroke="#94a3b8" stroke-width="1" />
+
+                <!-- Rocket body tube -->
+                <rect x="-10" y="-26" width="20" height="62" rx="3" fill="url(#r-body)" stroke="#ffffff" stroke-width="1.1" />
+                <!-- Accent stripes -->
+                <rect x="-10" y="-12" width="20" height="6" fill="#ef4444" />
+                <rect x="-10" y="14" width="20" height="4" fill="#38bdf8" />
+                <!-- Porthole / avionics window -->
+                <circle cx="0" cy="2" r="4.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+                <circle cx="-1.2" cy="0.8" r="1.2" fill="#e0f2fe" opacity="0.85" />
+
+                <!-- Ogive Nosecone -->
+                <path d="M-10 -26 Q-10 -46 0 -58 Q10 -46 10 -26 Z" fill="#ef4444" stroke="#fecaca" stroke-width="1.1" />
+                <path d="M-3 -30 Q-3 -42 0 -52" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
+              </g>
+
+              <!-- Launchpad silhouette at bottom left -->
+              <g stroke="#60a5fa" stroke-width="1.4" opacity="0.55">
+                <line x1="82" y1="196" x2="156" y2="196" />
+                <line x1="112" y1="196" x2="112" y2="174" />
+                <line x1="104" y1="196" x2="112" y2="184" />
+                <line x1="120" y1="196" x2="112" y2="184" />
+              </g>
+            </svg>
+          </div>
+        </a>
+
+        <div class="card-body">
+          <div class="card-head-row">
+            <h2 class="card-title">Roket Atölyesi</h2>
+            <div id="roket-progress-badge" class="progress-badge progress-badge-rocket hidden" aria-live="polite"></div>
+          </div>
+          <p class="card-desc">
+            Parçaları serbestçe takıp su roketinden katı yakıtlıya kendi model roketini tasarla, aerodinamiğini test et ve rekor irtifaya çık.
+          </p>
+          <ul class="tag-list" aria-label="Özellikler">
+            <li class="tag tag-rocket">Serbest Montaj</li>
+            <li class="tag tag-rocket">Aerodinamik</li>
+            <li class="tag tag-rocket">Su &amp; Katı Motor</li>
+          </ul>
+          <div class="card-footer">
+            <a class="play-btn play-btn-rocket" href="./games/roket-atolyesi/index.html">
+              <span>OYNA</span>
+              <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 10h11m-4.5-4.5L15.5 10l-4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <footer class="portal-footer">
+      <span>Tarayıcıda anında oyna • Kurulum gerektirmez</span>
+      <span class="footer-sep" aria-hidden="true">•</span>
+      <span>AgyDemo Arcade Portal</span>
+    </footer>
+  </div>
+
+  <script>
+    (function renderTileGameProgress() {
+      const STORAGE_KEY = 'uclu_taslar_progress_v1';
+      const TOTAL_LEVELS = 15;
+      const MAX_STARS = TOTAL_LEVELS * 3;
+      const badgeEl = document.getElementById('uclu-progress-badge');
+      if (!badgeEl) return;
+
+      function updateBadge() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            badgeEl.classList.add('hidden');
+            return;
+          }
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== 'object') {
+            badgeEl.classList.add('hidden');
+            return;
+          }
+
+          const levelsMap = data.levels && typeof data.levels === 'object' ? data.levels : {};
+          let totalStars = 0;
+          let completedLevels = 0;
+
+          Object.values(levelsMap).forEach((entry) => {
+            if (entry && typeof entry.stars === 'number' && entry.stars > 0) {
+              totalStars += Math.min(3, Math.max(0, Math.floor(entry.stars)));
+              completedLevels += 1;
+            }
+          });
+
+          const unlockedRaw = typeof data.unlockedLevel === 'number' ? Math.floor(data.unlockedLevel) : 1;
+          const unlockedLevel = Math.min(TOTAL_LEVELS, Math.max(1, unlockedRaw));
+
+          if (totalStars > 0 || unlockedLevel > 1 || completedLevels > 0) {
+            badgeEl.textContent = `★ ${totalStars}/${MAX_STARS} • Bölüm ${unlockedLevel}/${TOTAL_LEVELS}`;
+            badgeEl.title = `${completedLevels} bölüm tamamlandı, ${totalStars} yıldız kazanıldı`;
+            badgeEl.classList.remove('hidden');
+          } else {
+            badgeEl.classList.add('hidden');
+          }
+        } catch (_err) {
+          badgeEl.classList.add('hidden');
+        }
+      }
+
+      updateBadge();
+      window.addEventListener('pageshow', updateBadge);
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === STORAGE_KEY) updateBadge();
+      });
+    })();
+
+    (function renderRocketGameProgress() {
+      const STORAGE_KEY = 'roket_atolyesi_v1';
+      const badgeEl = document.getElementById('roket-progress-badge');
+      if (!badgeEl) return;
+
+      function updateBadge() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            badgeEl.classList.add('hidden');
+            return;
+          }
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== 'object') {
+            badgeEl.classList.add('hidden');
+            return;
+          }
+
+          const hasHighScore = typeof data.highScore === 'number' && Number.isFinite(data.highScore);
+          const hasPoints = typeof data.points === 'number' && Number.isFinite(data.points);
+          if (!hasHighScore && !hasPoints) {
+            badgeEl.classList.add('hidden');
+            return;
+          }
+
+          const highScore = hasHighScore ? Math.max(0, Math.round(data.highScore)) : 0;
+          const points = hasPoints ? Math.max(0, Math.floor(data.points)) : 0;
+          const flights = typeof data.flightsCount === 'number' ? Math.max(0, Math.floor(data.flightsCount)) : 0;
+
+          const parts = [];
+          if (highScore > 0 || hasHighScore) {
+            parts.push(`🏆 ${highScore} m`);
+          }
+          if (hasPoints) {
+            parts.push(`💰 ${points} P`);
+          }
+
+          if (parts.length > 0) {
+            badgeEl.textContent = parts.join(' • ');
+            badgeEl.title = `Rekor irtifa: ${highScore} m, Puan: ${points} P${flights > 0 ? ` (${flights} uçuş)` : ''}`;
+            badgeEl.classList.remove('hidden');
+          } else {
+            badgeEl.classList.add('hidden');
+          }
+        } catch (_err) {
+          badgeEl.classList.add('hidden');
+        }
+      }
+
+      updateBadge();
+      window.addEventListener('pageshow', updateBadge);
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === STORAGE_KEY) updateBadge();
+      });
+    })();
+  </script>
+</body>
+</html>

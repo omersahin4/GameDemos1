@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Roket Atölyesi — 2D Model Roket Tasarım &amp; Uçuş Simülatörü</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309172E'/%3E%3Cpath d='M0 16h64M0 32h64M0 48h64M16 0v64M32 0v64M48 0v64' stroke='%2338BDF8' stroke-opacity='0.18' stroke-width='1'/%3E%3Cpath d='M32 8c6 8 9 18 9 29H23c0-11 3-21 9-29z' fill='%23E2F1FF' stroke='%2338BDF8' stroke-width='2'/%3E%3Ccircle cx='32' cy='25' r='4' fill='%230EA5E9'/%3E%3Cpath d='M23 30l-8 10h8zM41 30l8 10h-8z' fill='%23F97316'/%3E%3Cpath d='M28 40h8l-4 14z' fill='%23FACC15'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell" data-mode="builder">
+    <!-- TOP BAR -->
+    <header class="top-bar" aria-label="Roket Atölyesi Üst Çubuğu">
+      <div class="top-group top-left">
+        <a class="bar-btn back-link" href="../../index.html" title="Oyun Merkezine Dön">
+          <span class="arrow-icon" aria-hidden="true">←</span>
+          <span>Oyun Merkezi</span>
+        </a>
+        <div class="brand-title-wrap">
+          <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.5c3.2 4 4.8 9 4.8 14.5H7.2C7.2 11.5 8.8 6.5 12 2.5Z" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.4" />
+            <circle cx="12" cy="11" r="2" fill="#0284C7" />
+            <path d="M7.2 13.5 3.5 18h3.7Zm9.6 0 3.7 4.5h-3.7Z" fill="#FB923C" />
+            <path d="M9.8 17.8h4.4L12 22.5Z" fill="#FACC15" />
+          </svg>
+          <h1 class="brand-title">ROKET ATÖLYESİ</h1>
+        </div>
+      </div>
+
+      <div class="top-group top-center">
+        <div class="stat-pill points-pill" title="Kullanılabilir Bütçe / Puan">
+          <span class="pill-emoji" aria-hidden="true">💰</span>
+          <strong id="hud-points" class="pill-value">80</strong>
+          <span class="pill-unit">Puan</span>
+        </div>
+        <div class="stat-pill record-pill" title="En Yüksek Ulaşılan İrtifa">
+          <span class="pill-emoji" aria-hidden="true">🏆</span>
+          <strong id="hud-highscore" class="pill-value">0</strong>
+          <span class="pill-unit">m</span>
+        </div>
+      </div>
+
+      <div class="top-group top-right">
+        <button
+          id="btn-sound"
+          class="bar-btn icon-btn"
+          type="button"
+          title="Sesi Aç / Kapat (M)"
+          aria-label="Sesi Aç veya Kapat"
+          aria-pressed="false"
+        >
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+        </button>
+        <span id="mode-badge" class="mode-badge mode-builder">ATÖLYE</span>
+        <button
+          id="btn-mobile-drawer"
+          class="bar-btn mobile-drawer-btn"
+          type="button"
+          title="Parçalar Menüsü"
+          aria-expanded="false"
+        >
+          Parçalar
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace-main">
+      <!-- LEFT / CENTER INTERACTIVE CANVAS STAGE -->
+      <section class="stage-panel" aria-label="Roket Çizim ve Uçuş Alanı">
+        <canvas id="rocket-canvas" aria-label="Roket Atölyesi Blueprint ve Uçuş Kanvası"></canvas>
+
+        <!-- BUILDER FLOATING OVERLAYS -->
+        <div id="builder-overlays" class="stage-overlays">
+          <!-- Minimal Top-Left Aerodynamics & 3-Zone Stability Card -->
+          <aside id="aero-card" class="aero-card" aria-label="Aerodinamik ve Denge Kartı">
+            <div class="aero-card-header">
+              <span class="aero-title">DENGE</span>
+              <span id="aero-stability-badge" class="stability-badge zone-green">✓ İdeal Denge</span>
+            </div>
+
+            <!-- 3-Color Visual Stability Gauge (Red | Yellow | Green | Yellow | Red) -->
+            <div class="stability-gauge-wrap" aria-label="CoM ve CoP Denge Göstergesi">
+              <div class="stability-gauge-track">
+                <div class="gauge-seg seg-red-l"></div>
+                <div class="gauge-seg seg-yellow-l"></div>
+                <div class="gauge-seg seg-green"></div>
+                <div class="gauge-seg seg-yellow-r"></div>
+                <div class="gauge-seg seg-red-r"></div>
+                <div id="aero-gauge-dot" class="gauge-dot zone-green" style="left: 50%"></div>
+              </div>
+              <div class="gauge-labels" aria-hidden="true">
+                <span>Takla</span>
+                <span>İdeal</span>
+                <span>Uzak</span>
+              </div>
+            </div>
+
+            <p id="aero-tip" class="aero-tip">Düz ve kararlı uçar.</p>
+
+            <div class="aero-metrics-row">
+              <div class="aero-metric">
+                <span class="metric-label">Kütle</span>
+                <strong id="aero-mass" class="metric-val">0 g</strong>
+              </div>
+              <div class="aero-metric">
+                <span class="metric-label">TWR</span>
+                <strong id="aero-twr" class="metric-val">0.0x</strong>
+              </div>
+              <div class="aero-metric">
+                <span class="metric-label">Servo</span>
+                <strong id="aero-servo" class="metric-val val-muted">Yok</strong>
+              </div>
+            </div>
+
+            <div id="aero-alert" class="aero-alert" hidden></div>
+          </aside>
+
+          <!-- Physically Separated Top-Right Clear All Button (2-Step Safety Confirmation) -->
+          <button
+            id="btn-clear"
+            class="clear-all-btn"
+            type="button"
+            data-confirm="false"
+            title="Tezgahtaki tüm parçaları temizle (2 adımlı onay)"
+          >
+            <span id="clear-btn-label">🗑 Tümünü Temizle</span>
+          </button>
+
+          <!-- Bottom-Center Workshop Toolbar -->
+          <div id="builder-toolbar" class="floating-toolbar builder-toolbar" role="toolbar" aria-label="Atölye Araç Çubuğu">
+            <button
+              id="btn-toggle-aero"
+              class="tool-btn is-active"
+              type="button"
+              aria-pressed="true"
+              title="CoM ve CoP işaretlerini göster/gizle"
+            >
+              <span class="tool-dot dot-cyan" aria-hidden="true"></span>
+              <span>CoM / CoP</span>
+            </button>
+
+            <button
+              id="btn-toggle-sym"
+              class="tool-btn is-active"
+              type="button"
+              aria-pressed="true"
+              title="Finleri simetrik çift olarak yerleştir/taşı"
+            >
+              <span class="tool-dot dot-amber" aria-hidden="true"></span>
+              <span>Simetrik Fin</span>
+            </button>
+
+            <span class="toolbar-sep" aria-hidden="true"></span>
+
+            <button
+              id="btn-preset-starter"
+              class="tool-btn"
+              type="button"
+              title="Başlangıç PET Su Roketini kur"
+            >
+              <span>Su Roketi Kur</span>
+            </button>
+
+            <button
+              id="btn-delete-selected"
+              class="tool-btn tool-delete-one"
+              type="button"
+              disabled
+              title="Yalnızca seçili parçayı sil (Delete / Backspace)"
+            >
+              <span>⌫ Seçiliyi Sil</span>
+            </button>
+
+            <span class="toolbar-sep" aria-hidden="true"></span>
+
+            <button
+              id="btn-launch"
+              class="launch-btn"
+              type="button"
+              title="Test uçuşunu başlat"
+            >
+              <span class="launch-rocket" aria-hidden="true">🚀</span>
+              <span>TEST UÇUŞU</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- FLIGHT MODE FLOATING OVERLAYS -->
+        <div id="flight-overlays" class="stage-overlays" hidden>
+          <!-- Top-Left Live Telemetry Panel -->
+          <aside id="telemetry-panel" class="telemetry-panel" aria-label="Canlı Uçuş Telemetrisi">
+            <div class="telemetry-header">
+              <span class="telemetry-title">TELEMETRİ</span>
+              <span id="tel-servo-badge" class="servo-live-badge" hidden>SERVO AKTİF</span>
+            </div>
+
+            <div class="telemetry-grid">
+              <div class="tel-cell tel-primary">
+                <span class="tel-label">İrtifa</span>
+                <strong class="tel-value"><span id="tel-alt">0</span> <small>m</small></strong>
+              </div>
+              <div class="tel-cell tel-accent">
+                <span class="tel-label">Zirve</span>
+                <strong class="tel-value"><span id="tel-max-alt">0</span> <small>m</small></strong>
+              </div>
+              <div class="tel-cell">
+                <span class="tel-label">Hız</span>
+                <strong class="tel-value"><span id="tel-speed">0.0</span> <small>m/s</small></strong>
+              </div>
+              <div class="tel-cell">
+                <span class="tel-label">Eğim</span>
+                <strong class="tel-value"><span id="tel-tilt">0°</span></strong>
+              </div>
+              <div class="tel-cell">
+                <span class="tel-label">Rüzgâr</span>
+                <strong class="tel-value"><span id="tel-wind">0.0 m/s</span></strong>
+              </div>
+              <div class="tel-cell">
+                <span class="tel-label">Paraşüt</span>
+                <span id="tel-chute" class="chute-pill chute-none">Yok</span>
+              </div>
+            </div>
+
+            <!-- Live Sky Orbs & Boosters Strip -->
+            <div class="tel-pickups-row" aria-label="Hava Topları ve Hızlandırıcılar">
+              <span id="tel-orb-pill" class="pickup-pill orb-pill">
+                <span aria-hidden="true">🌟</span> +<strong id="tel-sky-pts">0</strong> P
+              </span>
+              <span id="tel-boost-pill" class="pickup-pill boost-pill">
+                <span aria-hidden="true">⚡</span> <strong id="tel-boosters">0</strong>
+              </span>
+            </div>
+
+            <div class="fuel-meter-wrap">
+              <div class="fuel-meter-head">
+                <span id="tel-fuel-label">Yakıt / Basınç</span>
+                <strong id="tel-fuel-pct">100%</strong>
+              </div>
+              <div class="fuel-bar-track" role="progressbar" aria-label="Yakıt veya Basınç Seviyesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                <div id="tel-fuel-fill" class="fuel-bar-fill fuel-water" style="width: 100%"></div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Top-Center Celebratory New High Score Banner -->
+          <div id="highscore-banner" class="highscore-banner" role="status" aria-live="polite" hidden>
+            <span class="hs-star" aria-hidden="true">🏆</span>
+            <span class="hs-text">YENİ REKOR!</span>
+            <strong id="hs-banner-alt" class="hs-alt">0 m</strong>
+          </div>
+
+          <!-- Bottom-Center Flight Controls -->
+          <div id="flight-toolbar" class="floating-toolbar flight-toolbar" role="toolbar" aria-label="Uçuş Kontrolleri">
+            <button
+              id="btn-deploy-chute"
+              class="tool-btn chute-action-btn"
+              type="button"
+              hidden
+              title="Paraşütü manuel olarak aç (Space)"
+            >
+              <span>🪂 Paraşüt Aç (Space)</span>
+            </button>
+
+            <button
+              id="btn-skip-descent"
+              class="skip-descent-btn"
+              type="button"
+              hidden
+              title="İnişi anında tamamla ve uçuş raporunu aç (Enter)"
+            >
+              <span>⏭ İnişi Geç</span>
+            </button>
+
+            <button
+              id="btn-time-scale"
+              class="tool-btn"
+              type="button"
+              title="Simülasyon hızını değiştir (1x / 2x)"
+            >
+              <span id="time-scale-label">Hız: 1x</span>
+            </button>
+
+            <button
+              id="btn-abort-flight"
+              class="tool-btn tool-danger-subtle"
+              type="button"
+              title="Uçuşu iptal edip atölyeye dön (Esc)"
+            >
+              <span>← Atölyeye Dön</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TOAST MESSAGE -->
+        <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+      </section>
+
+      <!-- RIGHT-SIDE PARTS MENU (BUILDER MODE ONLY) -->
+      <aside id="parts-panel" class="parts-panel" aria-label="Parçalar Menüsü">
+        <div class="parts-panel-header">
+          <h2 class="parts-panel-title">Parçalar</h2>
+          <span class="parts-panel-hint">Sürükle veya + Ekle</span>
+          <button id="btn-close-drawer" class="drawer-close-btn" type="button" aria-label="Menüyü Kapat">✕</button>
+        </div>
+
+        <nav id="category-tabs" class="category-tabs" role="tablist" aria-label="Parça Kategorileri"></nav>
+
+        <div id="parts-list" class="parts-list" role="tabpanel"></div>
+      </aside>
+    </main>
+
+    <!-- POST-FLIGHT SUMMARY MODAL -->
+    <div id="summary-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="summary-title" hidden>
+      <div class="summary-card">
+        <div class="summary-top">
+          <div class="summary-eyebrow-row">
+            <span class="summary-eyebrow">TEST UÇUŞU RAPORU</span>
+            <span id="summary-record-badge" class="summary-record-badge" hidden>🏆 YENİ REKOR!</span>
+          </div>
+          <h2 id="summary-title" class="summary-title">Uçuş Raporu</h2>
+          <p id="summary-landing-badge" class="summary-landing-pill landing-safe">✓ Güvenli İniş</p>
+        </div>
+
+        <div class="summary-stats-grid">
+          <div class="sum-stat sum-stat-hero">
+            <span class="sum-label">Zirve İrtifası</span>
+            <strong id="sum-max-alt" class="sum-val">0 m</strong>
+          </div>
+          <div class="sum-stat">
+            <span class="sum-label">Maks. Hız</span>
+            <strong id="sum-max-speed" class="sum-val">0 m/s</strong>
+          </div>
+          <div class="sum-stat">
+            <span class="sum-label">Uçuş Süresi</span>
+            <strong id="sum-flight-time" class="sum-val">0.0 s</strong>
+          </div>
+          <div class="sum-stat">
+            <span class="sum-label">İniş Durumu</span>
+            <strong id="sum-landing-text" class="sum-val">Güvenli</strong>
+          </div>
+        </div>
+
+        <div class="summary-points-box">
+          <div class="pts-row">
+            <span>İrtifa Puanı</span>
+            <strong id="sum-pts-alt">+0 P</strong>
+          </div>
+          <div class="pts-row" id="sum-pts-sky-row">
+            <span>🌟 Hava Puan Topları</span>
+            <strong id="sum-pts-sky">+0 P</strong>
+          </div>
+          <div class="pts-row" id="sum-pts-record-row">
+            <span>Rekor Bonusu</span>
+            <strong id="sum-pts-record">+0 P</strong>
+          </div>
+          <div class="pts-row" id="sum-pts-landing-row">
+            <span>Güvenli İniş Bonusu</span>
+            <strong id="sum-pts-landing">+0 P</strong>
+          </div>
+          <div class="pts-row pts-total">
+            <span>Toplam Kazanılan</span>
+            <strong id="sum-pts-total">+0 Puan</strong>
+          </div>
+        </div>
+
+        <div class="summary-diagnosis">
+          <span class="diag-label">ANALİZ</span>
+          <p id="sum-diagnosis" class="diag-text"></p>
+        </div>
+
+        <div class="summary-actions">
+          <button id="btn-summary-builder" class="sum-btn sum-btn-primary" type="button">
+            Atölyeye Dön (Geliştir)
+          </button>
+          <button id="btn-summary-relaunch" class="sum-btn sum-btn-secondary" type="button">
+            🚀 Tekrar Fırlat
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLOATING DRAG GHOST -->
+    <div id="drag-ghost" class="drag-ghost" hidden></div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

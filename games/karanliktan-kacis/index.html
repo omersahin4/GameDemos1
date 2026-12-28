@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KARANLIKTAN KAÇIŞ — 2D Korku Oyunu</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2305070c'/%3E%3Cpath d='M7 22L28 6l-6 18z' fill='%23f3c65d' opacity='0.88'/%3E%3Ccircle cx='9' cy='22' r='4' fill='%23dce4f2'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="game-root">
+    <a class="portal-back-btn" href="../../index.html" aria-label="Oyun Merkezine Dön">← Oyun Merkezi</a>
+    <canvas id="game-canvas" aria-label="Karanlıktan Kaçış oyun alanı"></canvas>
+
+    <!-- TOP HUD -->
+    <header id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-bars">
+        <!-- PIL BARI (Battery Bar) -->
+        <div id="battery-panel" class="meter-card">
+          <div class="meter-header">
+            <span class="meter-label">
+              <svg class="hud-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="7" width="17" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" />
+                <path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <rect x="4.8" y="9.6" width="8.5" height="4.8" rx="0.8" fill="currentColor" />
+              </svg>
+              PİL
+            </span>
+            <span class="meter-meta">
+              <span id="flashlight-status" class="status-pill on">FENER AÇIK</span>
+              <span id="battery-value" class="meter-value">100%</span>
+            </span>
+          </div>
+          <div class="meter-track" role="progressbar" aria-label="Pil durumu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="battery-track">
+            <div id="battery-fill" class="meter-fill battery-fill" style="width: 100%"></div>
+            <div class="meter-ticks" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- SPRINT BARI (Stamina Bar) -->
+        <div id="sprint-panel" class="meter-card">
+          <div class="meter-header">
+            <span class="meter-label">
+              <svg class="hud-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M13 3L4 14h6l-1 7 9-11h-6l1-7z" fill="currentColor" />
+              </svg>
+              KOŞU
+            </span>
+            <span class="meter-meta">
+              <span id="sprint-status" class="status-pill ready">HAZIR</span>
+              <span id="sprint-value" class="meter-value">100%</span>
+            </span>
+          </div>
+          <div class="meter-track" role="progressbar" aria-label="Koşu enerjisi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="sprint-track">
+            <div id="sprint-fill" class="meter-fill sprint-fill" style="width: 100%"></div>
+            <div class="meter-ticks" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOP-RIGHT COMPACT UTILITIES -->
+      <div class="hud-utils">
+        <div class="util-chip" title="Toplanan piller">
+          <svg class="hud-icon small" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="6" y="4" width="12" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path d="M9.5 2h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <path d="M12.5 8.5L9.5 13h3l-1 4.5 3.5-5h-3l.5-4z" fill="currentColor" />
+          </svg>
+          <span id="battery-counter">0 / 0</span>
+        </div>
+
+        <button id="mute-btn" class="util-btn" type="button" title="Sesi Kapat/Aç (M)" aria-pressed="false">
+          <svg id="mute-icon-on" class="hud-icon small" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor" />
+            <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <svg id="mute-icon-off" class="hud-icon small hidden" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor" />
+            <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+          </svg>
+          <span id="mute-label">SES</span>
+        </button>
+      </div>
+
+      <!-- SUBTLE OBJECTIVE HINT -->
+      <div id="hud-hint" class="hud-hint">
+        Yerdeki okları takip et — Çıkış kapısına ulaş
+      </div>
+
+      <!-- PICKUP TOAST -->
+      <div id="pickup-toast" class="pickup-toast" aria-hidden="true"></div>
+    </header>
+
+    <!-- TITLE OVERLAY -->
+    <section id="overlay-title" class="overlay overlay-title" aria-modal="true" role="dialog">
+      <div class="overlay-card title-card">
+        <p class="eyebrow">TESİS 04 // ELEKTRİK KESİNTİSİ</p>
+        <h1 class="horror-title">KARANLIKTAN KAÇIŞ</h1>
+        <p class="horror-subtitle">
+          El fenerinin ince ışığı tek rehberin. Pilin tükenmeden yerdeki okları takip et ve çıkış kapısına ulaş.
+          <span class="danger-line">Karanlıktan uzanan kollardan uzak dur — tek darbe ölümcül.</span>
+        </p>
+
+        <div class="controls-grid" aria-label="Kontroller">
+          <div class="control-chip"><kbd>W A S D</kbd><span>Hareket</span></div>
+          <div class="control-chip"><kbd>Fare</kbd><span>Feneri Yönlendir</span></div>
+          <div class="control-chip"><kbd>Shift</kbd><span>Koş (Sprint)</span></div>
+          <div class="control-chip"><kbd>F</kbd> / <kbd>Sağ Tık</kbd><span>Fener Aç/Kapat</span></div>
+          <div class="control-chip"><kbd>M</kbd><span>Ses Aç/Kapat</span></div>
+        </div>
+
+        <button id="btn-start" class="primary-btn" type="button">OYUNA BAŞLA</button>
+      </div>
+    </section>
+
+    <!-- GAME OVER OVERLAY -->
+    <section id="overlay-gameover" class="overlay overlay-gameover hidden" aria-modal="true" role="dialog">
+      <div class="overlay-card gameover-card">
+        <p class="eyebrow danger">TEMAS GERÇEKLEŞTİ</p>
+        <h2 class="horror-title danger-title">YAKALANDIN</h2>
+        <p class="horror-subtitle">Karanlıktaki kollar seni buldu.</p>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-label">HAYATTA KALMA</span>
+            <span id="gameover-time" class="stat-value">00:00</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">TOPLANAN PİL</span>
+            <span id="gameover-batteries" class="stat-value">0 / 0</span>
+          </div>
+        </div>
+
+        <button id="btn-retry" class="primary-btn danger-btn" type="button">TEKRAR DENE</button>
+        <p class="shortcut-hint">Yeniden denemek için <kbd>R</kbd> tuşuna basabilirsin</p>
+      </div>
+    </section>
+
+    <!-- VICTORY OVERLAY -->
+    <section id="overlay-victory" class="overlay overlay-victory hidden" aria-modal="true" role="dialog">
+      <div class="overlay-card victory-card">
+        <p class="eyebrow victory">ÇIKIŞA ULAŞILDI</p>
+        <h2 class="horror-title victory-title">KURTULDUN!</h2>
+        <p class="horror-subtitle">Çıkış kapısına ulaştın ve karanlıktan sağ çıktın.</p>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-label">KAÇIŞ SÜRESİ</span>
+            <span id="victory-time" class="stat-value">00:00</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">TOPLANAN PİL</span>
+            <span id="victory-batteries" class="stat-value">0 / 0</span>
+          </div>
+        </div>
+
+        <button id="btn-play-again" class="primary-btn victory-btn" type="button">TEKRAR OYNA</button>
+        <p class="shortcut-hint">Tekrar oynamak için <kbd>R</kbd> tuşuna basabilirsin</p>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1688,12 +1688,12 @@
             <div id="kana-progress-badge" class="progress-badge progress-badge-kana hidden" aria-live="polite"></div>
           </div>
           <p class="card-desc">
-            3 farklı modda Hiragana harflerini öğren, İngilizce anlamlarıyla kelime kur, okunuş yaz ve akıllı tekrarla ustalaş!
+            3 farklı mod ve 3 zorlukta Hiragana &amp; Katakana öğren, İngilizce anlamlarıyla kelime kur, okunuş yaz ve akıllı tekrarla ustalaş!
           </p>
           <ul class="tag-list" aria-label="Özellikler">
-            <li class="tag tag-kana">3 Oyun Modu</li>
+            <li class="tag tag-kana">Hiragana &amp; Katakana</li>
+            <li class="tag tag-kana">3 Mod &amp; Zorluk</li>
             <li class="tag tag-kana">Akıllı Tekrar</li>
-            <li class="tag tag-kana">46+25 Harf</li>
           </ul>
           <div class="card-footer">
             <a class="play-btn play-btn-kana" href="./games/hiragana-dojo/index.html">
@@ -2087,7 +2087,8 @@
 
           const kanaStats = data.kanaStats && typeof data.kanaStats === 'object' ? data.kanaStats : {};
           const statValues = Object.values(kanaStats);
-          const poolSize = data.includeDakuten ? 71 : 46;
+          const basePool = data.includeDakuten ? 71 : 46;
+          const poolSize = data.script === 'mixed' ? basePool * 2 : basePool;
 
           let masteryPct = 0;
           if (typeof data.overallMasteryPct === 'number' && Number.isFinite(data.overallMasteryPct)) {

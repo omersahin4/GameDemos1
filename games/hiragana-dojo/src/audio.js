@@ -249,6 +249,22 @@ export function createDojoAudio() {
     });
   }
 
+  // Soft subtle bamboo tick for final 1.5s of Challenge Mode 1 countdown
+  function playTimerTick() {
+    safePlay((audioCtx, now) => {
+      triggerWoodTap(audioCtx, 740, 520, now, 0.036, 0.095);
+    });
+  }
+
+  // Gentle low temple gong for Challenge Mode 1 time-up
+  function playTimeout() {
+    safePlay((audioCtx, now) => {
+      triggerWoodTap(audioCtx, 230, 145, now, 0.09, 0.09);
+      triggerBellChime(audioCtx, 196.0, now + 0.015, 0.9, 0.13);
+      triggerBellChime(audioCtx, 293.66, now + 0.04, 0.72, 0.055);
+    });
+  }
+
   return {
     unlock,
     setMuted,
@@ -260,5 +276,7 @@ export function createDojoAudio() {
     playHint,
     playGameOver,
     playUiClick,
+    playTimerTick,
+    playTimeout,
   };
 }

@@ -241,6 +241,77 @@ body {
   text-align: center;
 }
 
+/* ===== CONTROLS STRIP (ALFABE & ZORLUK) ===== */
+.controls-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.control-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.segmented-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(8px);
+}
+
+.seg-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.seg-btn:hover {
+  color: var(--text-light);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.seg-btn.active {
+  color: #1e1b2e;
+  background: linear-gradient(135deg, var(--washi) 0%, var(--sakura-soft) 100%);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 3px 10px rgba(244, 114, 182, 0.24);
+}
+
+.seg-btn.active[data-difficulty="beginner"] {
+  background: linear-gradient(135deg, #d1fae5 0%, #6ee7b7 100%);
+}
+
+.seg-btn.active[data-difficulty="intermediate"] {
+  background: linear-gradient(135deg, #fef3c7 0%, #fcd34d 100%);
+}
+
+.seg-btn.active[data-difficulty="advanced"] {
+  background: linear-gradient(135deg, #ffe4e6 0%, #fb7185 100%);
+}
+
 /* ===== STATS BAR ===== */
 .stats-bar {
   display: flex;
@@ -375,6 +446,118 @@ body {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 6px;
+}
+
+.meta-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.script-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(244, 114, 182, 0.18);
+  border: 1px solid rgba(244, 114, 182, 0.42);
+  color: #9d174d;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.script-badge.is-katakana {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(59, 130, 246, 0.42);
+  color: #1d4ed8;
+}
+
+/* Challenge Mode 1 Countdown Timer */
+.quiz-timer-wrap {
+  width: 100%;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.quiz-timer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.quiz-timer-value {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
+.quiz-timer-value.timer-danger-text {
+  color: var(--vermilion);
+}
+
+.quiz-timer-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(30, 27, 46, 0.12);
+  overflow: hidden;
+}
+
+.quiz-timer-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+}
+
+.quiz-timer-fill.timer-ok {
+  background: linear-gradient(90deg, var(--emerald), var(--sakura));
+}
+
+.quiz-timer-fill.timer-warn {
+  background: linear-gradient(90deg, #f59e0b, #fb923c);
+}
+
+.quiz-timer-fill.timer-danger {
+  background: linear-gradient(90deg, #e11d48, #f43f5e);
+  animation: timerPulse 0.45s ease-in-out infinite alternate;
+}
+
+@keyframes timerPulse {
+  from { opacity: 0.78; }
+  to { opacity: 1; }
+}
+
+.mastery-script-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(10, 14, 30, 0.6);
+  border: 1px solid var(--border-subtle);
+}
+
+.mini-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.mini-tab.active {
+  background: rgba(244, 114, 182, 0.22);
+  color: var(--text-light);
+  box-shadow: inset 0 0 0 1px rgba(244, 114, 182, 0.45);
 }
 
 .row-tag {

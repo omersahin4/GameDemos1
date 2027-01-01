@@ -1,18 +1,31 @@
 /**
  * Hiragana Dojo — Smart Spaced-Repetition & 3-Mode Learning Engine
+ * Scripts: hiragana, katakana, mixed (142 total kana)
+ * Difficulties: beginner, intermediate, advanced
  * Modes: kana_quiz, word_build, word_type
- * Tempos: practice (unlimited lives), challenge (3 lives)
+ * Tempos: practice (unlimited lives), challenge (3 lives + Mode 1 countdown timer)
  */
 
 import {
   STORAGE_KEY,
+  SCRIPTS,
+  DIFFICULTIES,
+  CHALLENGE_QUIZ_TIME,
   KANA_ROWS,
   BASIC_KANA,
   ALL_KANA,
+  BASIC_KATAKANA,
+  ALL_KATAKANA,
+  ALL_SCRIPT_KANA,
   KANA_BY_CHAR,
+  CONFUSABLE_GROUPS,
   WORDS,
+  KATAKANA_WORDS,
+  ALL_WORDS,
   normalizeRomaji,
 } from './kanaData.js';
+
+export { SCRIPTS, DIFFICULTIES, CHALLENGE_QUIZ_TIME };
 
 export const MODES = {
   KANA_QUIZ: 'kana_quiz',
@@ -29,6 +42,8 @@ const MAX_LIVES = 3;
 const VALID_ROW_IDS = new Set(KANA_ROWS.map((r) => r.id));
 const VALID_MODES = new Set(Object.values(MODES));
 const VALID_TEMPOS = new Set(Object.values(TEMPOS));
+const VALID_SCRIPTS = new Set(Object.values(SCRIPTS));
+const VALID_DIFFICULTIES = new Set(Object.values(DIFFICULTIES));
 
 function getStorage() {
   try {
@@ -50,6 +65,8 @@ function createDefaultSave() {
     totalCorrect: 0,
     enabledRows: KANA_ROWS.map((r) => r.id),
     includeDakuten: false,
+    script: SCRIPTS.HIRAGANA,
+    difficulty: DIFFICULTIES.INTERMEDIATE,
   };
 }
 
@@ -91,6 +108,10 @@ function sanitizeSave(raw) {
     totalCorrect: Math.max(0, Number(raw.totalCorrect) || 0),
     enabledRows: sanitizeRows(raw.enabledRows),
     includeDakuten: Boolean(raw.includeDakuten),
+    script: VALID_SCRIPTS.has(raw.script) ? raw.script : SCRIPTS.HIRAGANA,
+    difficulty: VALID_DIFFICULTIES.has(raw.difficulty)
+      ? raw.difficulty
+      : DIFFICULTIES.INTERMEDIATE,
   };
 }
 
@@ -157,7 +178,7 @@ function pickWeighted(items, weightFn) {
 
 /**
  * Flexible canonical romaji form for forgiving typing validation:
- * handles shi/si, chi/ti, tsu/tu, fu/hu, ji/zi, ou/o, oo/o, nn/n, mp/np, mb/nb.
+ * handles shi/si, chi/ti, tsu/tu, fu/hu, ji/zi, long vowels (aa/ii/uu/ee/oo/ou), nn/n, mp/np, mb/nb.
  */
 function canonicalizeRomaji(str) {
   let s = normalizeRomaji(str);
@@ -168,11 +189,44 @@ function canonicalizeRomaji(str) {
     .replace(/fu/g, 'hu')
     .replace(/ji/g, 'zi')
     .replace(/ou/g, 'o')
+    .replace(/aa/g, 'a')
+    .replace(/ii/g, 'i')
+    .replace(/uu/g, 'u')
+    .replace(/ee/g, 'e')
     .replace(/oo/g, 'o')
     .replace(/mp/g, 'np')
     .replace(/mb/g, 'nb')
     .replace(/nn/g, 'n');
   return s;
+}
+
+function getScriptKanaSet(script, includeDakuten) {
+  if (script === SCRIPTS.KATAKANA) {
+    return includeDakuten ? ALL_KATAKANA : BASIC_KATAKANA;
+  }
+  if (script === SCRIPTS.MIXED) {
+    return includeDakuten
+      ? ALL_SCRIPT_KANA
+      : [...BASIC_KANA, ...BASIC_KATAKANA];
+  }
+  return includeDakuten ? ALL_KANA : BASIC_KANA;
+}
+
+function getConfusableKanaFor(targetChar, script) {
+  const results = [];
+  const seen = new Set([targetChar]);
+  for (const group of CONFUSABLE_GROUPS) {
+    if (!group.includes(targetChar)) continue;
+    for (const ch of group) {
+      if (seen.has(ch)) continue;
+      const k = KANA_BY_CHAR[ch];
+      if (k && k.script === script) {
+        seen.add(ch);
+        results.push(k);
+      }
+    }
+  }
+  return results;
 }
 
 export function createDojoEngine() {
@@ -190,15 +244,13 @@ export function createDojoEngine() {
   let lastKanaChar = null;
   let lastWordId = null;
 
-  // Tracks chars recently missed in this session for stronger smart-repeat
   const recentMissCounts = new Map();
 
   function getActiveKanaPool() {
     const rowSet = new Set(save.enabledRows);
-    const pool = ALL_KANA.filter(
-      (k) => rowSet.has(k.row) && (save.includeDakuten || !k.dakuten)
-    );
-    return pool.length > 0 ? pool : [...BASIC_KANA];
+    const scriptPool = getScriptKanaSet(save.script, save.includeDakuten);
+    const pool = scriptPool.filter((k) => rowSet.has(k.row));
+    return pool.length > 0 ? pool : [...scriptPool];
   }
 
   function getKanaWeight(kana) {
@@ -257,7 +309,15 @@ export function createDojoEngine() {
       sessionCorrect += 1;
       save.totalCorrect += 1;
       streak += 1;
-      const gained = basePoints + Math.min(streak - 1, 10) * streakStep;
+      const diffMult =
+        save.difficulty === DIFFICULTIES.ADVANCED
+          ? 1.5
+          : save.difficulty === DIFFICULTIES.INTERMEDIATE
+            ? 1.2
+            : 1.0;
+      const gained = Math.round(
+        (basePoints + Math.min(streak - 1, 10) * streakStep) * diffMult
+      );
       score += gained;
       if (streak > save.bestStreak) {
         save.bestStreak = streak;
@@ -288,12 +348,28 @@ export function createDojoEngine() {
     const target = pickWeighted(candidates, getKanaWeight);
     lastKanaChar = target.char;
 
-    // Pick 3 distinct distractor romaji options
     const usedRomaji = new Set([target.romaji]);
     const distractors = [];
 
+    // In Advanced difficulty, prioritize visually confusable kana from the same script
+    if (save.difficulty === DIFFICULTIES.ADVANCED) {
+      const confusables = shuffleArray(
+        getConfusableKanaFor(target.char, target.script).filter(
+          (k) => save.includeDakuten || !k.dakuten
+        )
+      );
+      for (const k of confusables) {
+        if (distractors.length >= 3) break;
+        if (!usedRomaji.has(k.romaji)) {
+          usedRomaji.add(k.romaji);
+          distractors.push(k);
+        }
+      }
+    }
+
+    // Fill from active pool (preferring same script)
     const primaryDistractorPool = shuffleArray(
-      activePool.filter((k) => k.char !== target.char)
+      activePool.filter((k) => k.char !== target.char && k.script === target.script)
     );
     for (const k of primaryDistractorPool) {
       if (distractors.length >= 3) break;
@@ -303,10 +379,10 @@ export function createDojoEngine() {
       }
     }
 
-    // Fallback to global kana pool if active rows have < 4 unique romaji (e.g. only ya-row selected)
+    // Fallback to global same-script pool if active rows have < 4 distinct romaji (e.g. only ya-row)
     if (distractors.length < 3) {
       const fallbackPool = shuffleArray(
-        (save.includeDakuten ? ALL_KANA : BASIC_KANA).filter(
+        getScriptKanaSet(target.script, save.includeDakuten).filter(
           (k) => k.char !== target.char
         )
       );
@@ -330,6 +406,7 @@ export function createDojoEngine() {
 
     return {
       type: MODES.KANA_QUIZ,
+      script: target.script,
       kana: target,
       char: target.char,
       romaji: target.romaji,
@@ -339,8 +416,25 @@ export function createDojoEngine() {
   }
 
   function pickSmartWord() {
-    const eligible = WORDS.filter((w) => save.includeDakuten || !w.hasDakuten);
-    const pool = eligible.length > 0 ? eligible : WORDS;
+    const scriptWords =
+      save.script === SCRIPTS.KATAKANA
+        ? KATAKANA_WORDS
+        : save.script === SCRIPTS.MIXED
+          ? ALL_WORDS
+          : WORDS;
+
+    // Filter by difficulty first
+    const byDifficulty = scriptWords.filter(
+      (w) => w.difficulty === save.difficulty
+    );
+    const diffPool = byDifficulty.length > 0 ? byDifficulty : scriptWords;
+
+    // Respect includeDakuten when possible without emptying the difficulty tier
+    const byDakuten = save.includeDakuten
+      ? diffPool
+      : diffPool.filter((w) => !w.hasDakuten);
+    const pool = byDakuten.length > 0 ? byDakuten : diffPool;
+
     const candidates =
       pool.length > 1 ? pool.filter((w) => w.id !== lastWordId) : pool;
 
@@ -368,14 +462,21 @@ export function createDojoEngine() {
 
   function generateWordBuildQuestion() {
     const word = pickSmartWord();
-    const distractorCount = word.chars.length <= 3 ? 3 : 4;
+    const distractorCount =
+      save.difficulty === DIFFICULTIES.ADVANCED
+        ? word.chars.length >= 5
+          ? 6
+          : 5
+        : save.difficulty === DIFFICULTIES.INTERMEDIATE
+          ? 4
+          : 3;
 
     const wordCharSet = new Set(word.chars);
     const wordRowSet = new Set(
       word.chars.map((c) => KANA_BY_CHAR[c]?.row).filter(Boolean)
     );
 
-    const allowedKana = save.includeDakuten ? ALL_KANA : BASIC_KANA;
+    const allowedKana = getScriptKanaSet(word.script, save.includeDakuten || word.hasDakuten);
     const sameRowCandidates = shuffleArray(
       allowedKana.filter((k) => !wordCharSet.has(k.char) && wordRowSet.has(k.row))
     );
@@ -398,6 +499,7 @@ export function createDojoEngine() {
 
     return {
       type: MODES.WORD_BUILD,
+      script: word.script,
       word,
       tiles,
       selectedTiles: [],
@@ -410,6 +512,7 @@ export function createDojoEngine() {
     const word = pickSmartWord();
     return {
       type: MODES.WORD_TYPE,
+      script: word.script,
       word,
       answered: false,
     };
@@ -426,15 +529,33 @@ export function createDojoEngine() {
     return question;
   }
 
-  function getMasteryMap() {
+  function getChallengeTimerDuration() {
+    if (mode === MODES.KANA_QUIZ && tempo === TEMPOS.CHALLENGE) {
+      return CHALLENGE_QUIZ_TIME[save.difficulty] ?? CHALLENGE_QUIZ_TIME.intermediate;
+    }
+    return 0;
+  }
+
+  function getMasteryMap(scriptFilter) {
+    const targetScript = VALID_SCRIPTS.has(scriptFilter)
+      ? scriptFilter
+      : save.script;
+    const list =
+      targetScript === SCRIPTS.KATAKANA
+        ? ALL_KATAKANA
+        : targetScript === SCRIPTS.MIXED
+          ? ALL_SCRIPT_KANA
+          : ALL_KANA;
+
     const map = {};
-    for (const kana of ALL_KANA) {
+    for (const kana of list) {
       const stat = save.kanaStats[kana.char];
       map[kana.char] = {
         char: kana.char,
         romaji: kana.romaji,
         row: kana.row,
         dakuten: kana.dakuten,
+        script: kana.script,
         seen: stat?.seen || 0,
         correct: stat?.correct || 0,
         wrong: stat?.wrong || 0,
@@ -454,6 +575,7 @@ export function createDojoEngine() {
           romaji: k.romaji,
           row: k.row,
           dakuten: k.dakuten,
+          script: k.script,
           seen: stat?.seen || 0,
           correct: stat?.correct || 0,
           wrong: stat?.wrong || 0,
@@ -484,6 +606,9 @@ export function createDojoEngine() {
     return {
       mode,
       tempo,
+      script: save.script,
+      difficulty: save.difficulty,
+      challengeTimerDuration: getChallengeTimerDuration(),
       enabledRows: [...save.enabledRows],
       includeDakuten: save.includeDakuten,
       lives,
@@ -533,6 +658,27 @@ export function createDojoEngine() {
     return restartRun();
   }
 
+  function setScript(nextScript) {
+    if (!VALID_SCRIPTS.has(nextScript)) return getState();
+    save.script = nextScript;
+    saveDojoProgress(save);
+    lastFeedback = null;
+    lastKanaChar = null;
+    lastWordId = null;
+    nextQuestion();
+    return getState();
+  }
+
+  function setDifficulty(nextDifficulty) {
+    if (!VALID_DIFFICULTIES.has(nextDifficulty)) return getState();
+    save.difficulty = nextDifficulty;
+    saveDojoProgress(save);
+    lastFeedback = null;
+    lastWordId = null;
+    nextQuestion();
+    return getState();
+  }
+
   function setEnabledRows(rowsArray) {
     save.enabledRows = sanitizeRows(rowsArray);
     saveDojoProgress(save);
@@ -551,13 +697,21 @@ export function createDojoEngine() {
 
   function submitKanaChoice(romaji) {
     if (gameOver || !question || question.type !== MODES.KANA_QUIZ || question.answered) {
-      return { ok: false, correct: false, expectedRomaji: question?.romaji || '', char: question?.char || '', gameOver };
+      return {
+        ok: false,
+        correct: false,
+        expectedRomaji: question?.romaji || '',
+        char: question?.char || '',
+        gameOver,
+      };
     }
 
     const expectedRomaji = question.romaji;
     const targetChar = question.char;
     const normChoice = normalizeRomaji(romaji);
-    const validAnswers = [expectedRomaji, ...(question.kana.aliases || [])].map(normalizeRomaji);
+    const validAnswers = [expectedRomaji, ...(question.kana.aliases || [])].map(
+      normalizeRomaji
+    );
     const correct = validAnswers.includes(normChoice);
 
     question.answered = true;
@@ -567,6 +721,7 @@ export function createDojoEngine() {
     const result = {
       ok: true,
       correct,
+      timedOut: false,
       expectedRomaji,
       char: targetChar,
       chosenRomaji: romaji,
@@ -576,21 +731,55 @@ export function createDojoEngine() {
     return result;
   }
 
-  function submitWordBuild() {
-    if (gameOver || !question || question.type !== MODES.WORD_BUILD || question.answered) {
+  function handleKanaTimeout() {
+    if (gameOver || !question || question.type !== MODES.KANA_QUIZ || question.answered) {
       return {
         ok: false,
         correct: false,
-        expectedHiragana: question?.word?.hiragana || '',
+        timedOut: false,
+        expectedRomaji: question?.romaji || '',
+        char: question?.char || '',
+        gameOver,
+      };
+    }
+
+    const expectedRomaji = question.romaji;
+    const targetChar = question.kana.char;
+
+    question.answered = true;
+    recordKanaResult(targetChar, false);
+    applyRunOutcome(false, 10, 2);
+
+    const result = {
+      ok: true,
+      correct: false,
+      timedOut: true,
+      expectedRomaji,
+      char: targetChar,
+      gameOver,
+    };
+    lastFeedback = result;
+    return result;
+  }
+
+  function submitWordBuild() {
+    if (gameOver || !question || question.type !== MODES.WORD_BUILD || question.answered) {
+      const targetText = question?.word?.text || question?.word?.hiragana || '';
+      return {
+        ok: false,
+        correct: false,
+        expectedHiragana: targetText,
+        expectedText: targetText,
         builtHiragana: '',
+        builtText: '',
         word: question?.word || null,
         gameOver,
       };
     }
 
-    const builtHiragana = question.selectedTiles.map((t) => t.char).join('');
-    const expectedHiragana = question.word.hiragana;
-    const correct = builtHiragana === expectedHiragana;
+    const builtText = question.selectedTiles.map((t) => t.char).join('');
+    const expectedText = question.word.text || question.word.hiragana || question.word.katakana;
+    const correct = builtText === expectedText;
 
     question.answered = true;
     const uniqueChars = new Set(question.word.chars);
@@ -602,8 +791,10 @@ export function createDojoEngine() {
     const result = {
       ok: true,
       correct,
-      expectedHiragana,
-      builtHiragana,
+      expectedHiragana: expectedText,
+      expectedText,
+      builtHiragana: builtText,
+      builtText,
       word: question.word,
       gameOver,
     };
@@ -713,7 +904,6 @@ export function createDojoEngine() {
       return { ok: false };
     }
 
-    // Remove any incorrect trailing tiles from mismatchIdx onward
     while (question.selectedTiles.length > mismatchIdx) {
       const removed = question.selectedTiles.pop();
       const t = question.tiles.find((tile) => tile.id === removed.id);
@@ -796,11 +986,15 @@ export function createDojoEngine() {
     getState,
     setMode,
     setTempo,
+    setScript,
+    setDifficulty,
     setEnabledRows,
     setIncludeDakuten,
     restartRun,
     nextQuestion,
+    getChallengeTimerDuration,
     submitKanaChoice,
+    handleKanaTimeout,
     toggleWordTile,
     undoWordTile,
     clearWordSelection,

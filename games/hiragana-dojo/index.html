@@ -57,6 +57,27 @@
       </div>
     </header>
 
+    <!-- Alfabe & Zorluk Controls Strip -->
+    <section class="controls-strip" aria-label="Alfabe ve Zorluk Seçimi">
+      <div class="control-group">
+        <span class="control-label">Alfabe</span>
+        <div class="segmented-pills" role="group" aria-label="Alfabe Seçimi">
+          <button class="seg-btn active" data-script="hiragana" id="btnScriptHiragana" type="button">あ Hiragana</button>
+          <button class="seg-btn" data-script="katakana" id="btnScriptKatakana" type="button">ア Katakana</button>
+          <button class="seg-btn" data-script="mixed" id="btnScriptMixed" type="button">あ/ア Karışık</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Zorluk</span>
+        <div class="segmented-pills" role="group" aria-label="Zorluk Seçimi">
+          <button class="seg-btn" data-difficulty="beginner" id="btnDiffBeginner" type="button">Başlangıç</button>
+          <button class="seg-btn active" data-difficulty="intermediate" id="btnDiffIntermediate" type="button">Orta</button>
+          <button class="seg-btn" data-difficulty="advanced" id="btnDiffAdvanced" type="button">İleri</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Compact Stats Bar -->
     <section class="stats-bar" aria-label="Anlık İstatistikler">
       <div class="stat-pill">
@@ -92,8 +113,21 @@
       <!-- MODE 1: HARF BUL (kana_quiz) -->
       <section class="mode-view" id="viewKanaQuiz" aria-label="Harf Bulma Modu">
         <div class="washi-card quiz-card" id="quizCard">
+          <div class="quiz-timer-wrap hidden" id="quizTimerWrap" aria-label="Kalan Süre">
+            <div class="quiz-timer-head">
+              <span class="quiz-timer-label">⏱ Meydan Okuma Süresi</span>
+              <span class="quiz-timer-value" id="quizTimerText">5.0s</span>
+            </div>
+            <div class="quiz-timer-track">
+              <div class="quiz-timer-fill timer-ok" id="quizTimerFill" style="width: 100%"></div>
+            </div>
+          </div>
+
           <div class="washi-meta">
-            <span class="row-tag" id="quizRowTag">あ satırı</span>
+            <div class="meta-tags">
+              <span class="script-badge" id="quizScriptBadge">Hiragana</span>
+              <span class="row-tag" id="quizRowTag">あ satırı</span>
+            </div>
             <div class="kana-mastery-box">
               <span class="kana-mastery-text" id="quizKanaMasteryText">Ustalık: %0</span>
               <div class="kana-mastery-track">
@@ -120,7 +154,10 @@
       <section class="mode-view hidden" id="viewWordBuild" aria-label="Kelime Kurma Modu">
         <div class="washi-card word-prompt-card" id="buildCard">
           <div class="washi-meta">
-            <span class="row-tag">Kelime Kurma</span>
+            <div class="meta-tags">
+              <span class="script-badge" id="buildScriptBadge">Hiragana</span>
+              <span class="row-tag" id="buildDiffTag">Orta</span>
+            </div>
             <span class="meaning-badge" id="buildMeaning">Hello</span>
           </div>
           <div class="romaji-target" id="buildRomaji">konnichiwa</div>
@@ -150,7 +187,10 @@
       <section class="mode-view hidden" id="viewWordType" aria-label="Okunuş Yazma Modu">
         <div class="washi-card word-type-card" id="typeCard">
           <div class="washi-meta">
-            <span class="row-tag">Okunuş Yazma</span>
+            <div class="meta-tags">
+              <span class="script-badge" id="typeScriptBadge">Hiragana</span>
+              <span class="row-tag" id="typeDiffTag">Orta</span>
+            </div>
             <span class="meaning-badge" id="typeMeaning">Thank you</span>
           </div>
           <div class="hanko-seal" aria-hidden="true">書</div>
@@ -232,6 +272,10 @@
         <div class="settings-section">
           <div class="section-head">
             <h3>Canlı Ustalık Tablosu</h3>
+            <div class="mastery-script-tabs" role="tablist" aria-label="Alfabe Ustalık Sekmeleri">
+              <button type="button" class="mini-tab active" data-mastery-script="hiragana" id="masteryTabHiragana">あ Hiragana (71)</button>
+              <button type="button" class="mini-tab" data-mastery-script="katakana" id="masteryTabKatakana">ア Katakana (71)</button>
+            </div>
             <div class="mastery-legend">
               <span class="legend-item"><i class="dot dot-unseen"></i>Görülmedi</span>
               <span class="legend-item"><i class="dot dot-weak"></i>Zayıf</span>
@@ -239,9 +283,9 @@
               <span class="legend-item"><i class="dot dot-mastered"></i>Usta</span>
             </div>
           </div>
-          <div class="mastery-group-label">Temel Hiragana (46)</div>
+          <div class="mastery-group-label" id="masteryBasicLabel">Temel Hiragana (46)</div>
           <div class="mastery-grid" id="masteryGridBasic"></div>
-          <div class="mastery-group-label">Dakuten &amp; Handakuten (25)</div>
+          <div class="mastery-group-label" id="masteryDakutenLabel">Dakuten &amp; Handakuten (25)</div>
           <div class="mastery-grid" id="masteryGridDakuten"></div>
         </div>
       </div>

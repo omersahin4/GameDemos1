@@ -1,9 +1,21 @@
-import { KANA_ROWS, BASIC_KANA, DAKUTEN_KANA } from './kanaData.js';
+import {
+  KANA_ROWS,
+  BASIC_KANA,
+  DAKUTEN_KANA,
+  BASIC_KATAKANA,
+  DAKUTEN_KATAKANA,
+} from './kanaData.js';
 import { MODES, TEMPOS, createDojoEngine } from './engine.js';
 import { createDojoAudio } from './audio.js';
 
 const engine = createDojoEngine();
 const audio = createDojoAudio();
+
+const DIFF_LABELS = {
+  beginner: 'Başlangıç',
+  intermediate: 'Orta',
+  advanced: 'İleri',
+};
 
 // DOM references
 const el = {
@@ -11,6 +23,8 @@ const el = {
 
   modeTabs: Array.from(document.querySelectorAll('.mode-tab')),
   tempoBtns: Array.from(document.querySelectorAll('.tempo-btn')),
+  scriptBtns: Array.from(document.querySelectorAll('[data-script]')),
+  diffBtns: Array.from(document.querySelectorAll('[data-difficulty]')),
   btnSettings: document.getElementById('btnSettings'),
   btnMute: document.getElementById('btnMute'),
 
@@ -24,6 +38,10 @@ const el = {
 
   viewKanaQuiz: document.getElementById('viewKanaQuiz'),
   quizCard: document.getElementById('quizCard'),
+  quizTimerWrap: document.getElementById('quizTimerWrap'),
+  quizTimerText: document.getElementById('quizTimerText'),
+  quizTimerFill: document.getElementById('quizTimerFill'),
+  quizScriptBadge: document.getElementById('quizScriptBadge'),
   quizRowTag: document.getElementById('quizRowTag'),
   quizKanaMasteryText: document.getElementById('quizKanaMasteryText'),
   quizKanaMasteryBar: document.getElementById('quizKanaMasteryBar'),
@@ -33,6 +51,8 @@ const el = {
 
   viewWordBuild: document.getElementById('viewWordBuild'),
   buildCard: document.getElementById('buildCard'),
+  buildScriptBadge: document.getElementById('buildScriptBadge'),
+  buildDiffTag: document.getElementById('buildDiffTag'),
   buildMeaning: document.getElementById('buildMeaning'),
   buildRomaji: document.getElementById('buildRomaji'),
   buildFeedback: document.getElementById('buildFeedback'),
@@ -45,6 +65,8 @@ const el = {
 
   viewWordType: document.getElementById('viewWordType'),
   typeCard: document.getElementById('typeCard'),
+  typeScriptBadge: document.getElementById('typeScriptBadge'),
+  typeDiffTag: document.getElementById('typeDiffTag'),
   typeMeaning: document.getElementById('typeMeaning'),
   typeHiragana: document.getElementById('typeHiragana'),
   typeFeedback: document.getElementById('typeFeedback'),
@@ -61,6 +83,9 @@ const el = {
   rowChips: document.getElementById('rowChips'),
   toggleDakuten: document.getElementById('toggleDakuten'),
   weakKanaChips: document.getElementById('weakKanaChips'),
+  masteryTabBtns: Array.from(document.querySelectorAll('[data-mastery-script]')),
+  masteryBasicLabel: document.getElementById('masteryBasicLabel'),
+  masteryDakutenLabel: document.getElementById('masteryDakutenLabel'),
   masteryGridBasic: document.getElementById('masteryGridBasic'),
   masteryGridDakuten: document.getElementById('masteryGridDakuten'),
   btnResetProgress: document.getElementById('btnResetProgress'),
@@ -78,7 +103,14 @@ let autoAdvanceTimer = null;
 let questionLocked = false;
 let resetConfirmArmed = false;
 let resetConfirmTimer = null;
-let hintedTileId = null;
+let masteryModalScript = 'hiragana';
+
+// Challenge Mode 1 countdown timer state
+let timerActive = false;
+let timerDuration = 0;
+let timerRemaining = 0;
+let timerLastTickMs = 0;
+let lastUrgentHalfSec = -1;
 
 function clearAutoAdvance() {
   if (autoAdvanceTimer) {
@@ -87,11 +119,98 @@ function clearAutoAdvance() {
   }
 }
 
+function resetQuizTimer(state = engine.getState()) {
+  const dur = typeof engine.getChallengeTimerDuration === 'function'
+    ? engine.getChallengeTimerDuration()
+    : 0;
+  if (
+    dur > 0 &&
+    state.mode === MODES.KANA_QUIZ &&
+    state.tempo === TEMPOS.CHALLENGE &&
+    !state.gameOver
+  ) {
+    timerDuration = dur;
+    timerRemaining = dur;
+    timerActive = true;
+    timerLastTickMs = performance.now();
+    lastUrgentHalfSec = Math.ceil(dur * 2);
+  } else {
+    timerDuration = 0;
+    timerRemaining = 0;
+    timerActive = false;
+    lastUrgentHalfSec = -1;
+  }
+  updateTimerVisual();
+}
+
+function updateTimerVisual() {
+  const state = engine.getState();
+  const shouldShow =
+    state.mode === MODES.KANA_QUIZ &&
+    state.tempo === TEMPOS.CHALLENGE &&
+    timerDuration > 0;
+
+  el.quizTimerWrap.classList.toggle('hidden', !shouldShow);
+  if (!shouldShow) return;
+
+  const clamped = Math.max(0, timerRemaining);
+  const ratio = timerDuration > 0 ? clamped / timerDuration : 0;
+  const pct = Math.max(0, Math.min(100, ratio * 100));
+
+  el.quizTimerText.textContent = `${clamped.toFixed(1)}s`;
+  el.quizTimerFill.style.width = `${pct.toFixed(1)}%`;
+
+  el.quizTimerFill.classList.remove('timer-ok', 'timer-warn', 'timer-danger');
+  el.quizTimerText.classList.remove('timer-danger-text');
+
+  if (ratio <= 0.3) {
+    el.quizTimerFill.classList.add('timer-danger');
+    el.quizTimerText.classList.add('timer-danger-text');
+  } else if (ratio <= 0.6) {
+    el.quizTimerFill.classList.add('timer-warn');
+  } else {
+    el.quizTimerFill.classList.add('timer-ok');
+  }
+}
+
+function isModalOpen() {
+  return (
+    !el.settingsModal.classList.contains('hidden') ||
+    !el.gameOverModal.classList.contains('hidden')
+  );
+}
+
+function tickQuizTimer(nowMs) {
+  if (timerActive && !questionLocked && !isModalOpen() && !document.hidden) {
+    const dt = Math.min(0.12, Math.max(0, (nowMs - timerLastTickMs) / 1000));
+    timerRemaining = Math.max(0, timerRemaining - dt);
+
+    if (timerRemaining > 0 && timerRemaining <= 1.55) {
+      const halfBucket = Math.ceil(timerRemaining * 2);
+      if (halfBucket < lastUrgentHalfSec) {
+        lastUrgentHalfSec = halfBucket;
+        if (typeof audio.playTimerTick === 'function') {
+          audio.playTimerTick();
+        }
+      }
+    }
+
+    updateTimerVisual();
+
+    if (timerRemaining <= 0) {
+      timerActive = false;
+      handleQuizTimeout();
+    }
+  }
+  timerLastTickMs = nowMs;
+  requestAnimationFrame(tickQuizTimer);
+}
+
 function advanceQuestionNow() {
   clearAutoAdvance();
   questionLocked = false;
-  hintedTileId = null;
   engine.nextQuestion();
+  resetQuizTimer();
   renderAll();
 }
 
@@ -101,8 +220,8 @@ function scheduleAdvance(delayMs) {
     autoAdvanceTimer = null;
     if (engine.getState().gameOver) return;
     questionLocked = false;
-    hintedTileId = null;
     engine.nextQuestion();
+    resetQuizTimer();
     renderAll();
   }, delayMs);
 }
@@ -111,6 +230,16 @@ function getRowLabel(rowId, isDakuten) {
   const row = KANA_ROWS.find((r) => r.id === rowId);
   const base = row ? row.label : `${rowId} satırı`;
   return isDakuten ? `Dakuten • ${base}` : base;
+}
+
+function getWordText(word) {
+  return word.hiragana || word.katakana || (Array.isArray(word.chars) ? word.chars.join('') : '');
+}
+
+function setScriptBadge(badgeEl, script) {
+  const isKatakana = script === 'katakana';
+  badgeEl.textContent = isKatakana ? 'Katakana' : 'Hiragana';
+  badgeEl.classList.toggle('is-katakana', isKatakana);
 }
 
 function renderTopAndStats(state) {
@@ -124,6 +253,14 @@ function renderTopAndStats(state) {
     btn.classList.toggle('active', btn.dataset.tempo === state.tempo);
   });
 
+  el.scriptBtns.forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.script === state.script);
+  });
+
+  el.diffBtns.forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.difficulty === state.difficulty);
+  });
+
   el.btnMute.textContent = audio.isMuted() ? '🔇' : '🔊';
 
   el.statStreak.textContent = `🔥 ${state.streak}`;
@@ -131,9 +268,15 @@ function renderTopAndStats(state) {
   el.statMastery.textContent = `🌸 %${state.overallMasteryPct}`;
 
   const rowCount = state.enabledRows.length;
+  const scriptTag =
+    state.script === 'katakana'
+      ? 'Katakana'
+      : state.script === 'mixed'
+        ? 'Karışık'
+        : 'Hiragana';
   el.statFilterSummary.textContent = state.includeDakuten
-    ? `${rowCount} Satır + Dakuten`
-    : `${rowCount} Satır`;
+    ? `${scriptTag} • ${rowCount} Satır + Dakuten`
+    : `${scriptTag} • ${rowCount} Satır`;
 
   const isChallenge = state.tempo === TEMPOS.CHALLENGE;
   el.challengeStats.classList.toggle('hidden', !isChallenge);
@@ -152,14 +295,17 @@ function renderKanaQuiz(state) {
   if (!q || !q.kana) return;
 
   const kana = q.kana;
-  const masteryMap = engine.getMasteryMap();
+  const masteryMap = engine.getMasteryMap('mixed');
   const stat = masteryMap[kana.char] || { mastery: 0 };
   const pct = Math.round(stat.mastery || 0);
 
+  setScriptBadge(el.quizScriptBadge, kana.script || state.script);
   el.quizRowTag.textContent = getRowLabel(kana.row, kana.dakuten);
   el.quizKanaMasteryText.textContent = `Ustalık: %${pct}`;
   el.quizKanaMasteryBar.style.width = `${pct}%`;
   el.quizBigKana.textContent = kana.char;
+
+  updateTimerVisual();
 
   if (!questionLocked) {
     el.quizCard.classList.remove('feedback-correct', 'feedback-wrong');
@@ -184,13 +330,19 @@ function renderWordBuild(state) {
   const q = state.question;
   if (!q || !q.word) return;
 
+  const wordScript = q.word.script || (state.script === 'katakana' ? 'katakana' : 'hiragana');
+  setScriptBadge(el.buildScriptBadge, wordScript);
+  el.buildDiffTag.textContent = DIFF_LABELS[q.word.difficulty] || DIFF_LABELS[state.difficulty] || 'Orta';
   el.buildMeaning.textContent = q.word.english;
   el.buildRomaji.textContent = q.word.romaji;
 
   if (!questionLocked) {
     el.buildCard.classList.remove('feedback-correct', 'feedback-wrong');
     el.buildFeedback.className = 'card-feedback';
-    el.buildFeedback.textContent = 'Aşağıdaki Hiragana taşlarına sırayla tıklayarak kelimeyi oluştur';
+    el.buildFeedback.textContent =
+      wordScript === 'katakana'
+        ? 'Aşağıdaki Katakana taşlarına sırayla tıklayarak kelimeyi oluştur'
+        : 'Aşağıdaki Hiragana taşlarına sırayla tıklayarak kelimeyi oluştur';
     el.btnBuildNext.classList.add('hidden');
   }
 
@@ -233,9 +385,6 @@ function renderWordBuild(state) {
     if (tile.used) {
       btn.classList.add('used');
     }
-    if (hintedTileId !== null && String(tile.id) === String(hintedTileId) && !tile.used) {
-      btn.classList.add('hint-glow');
-    }
     btn.disabled = questionLocked || tile.used;
     btn.addEventListener('click', () => handleWordTileClick(tile.id));
     el.buildTiles.appendChild(btn);
@@ -246,8 +395,11 @@ function renderWordType(state) {
   const q = state.question;
   if (!q || !q.word) return;
 
+  const wordScript = q.word.script || (state.script === 'katakana' ? 'katakana' : 'hiragana');
+  setScriptBadge(el.typeScriptBadge, wordScript);
+  el.typeDiffTag.textContent = DIFF_LABELS[q.word.difficulty] || DIFF_LABELS[state.difficulty] || 'Orta';
   el.typeMeaning.textContent = q.word.english;
-  el.typeHiragana.textContent = q.word.hiragana;
+  el.typeHiragana.textContent = getWordText(q.word);
 
   if (!questionLocked) {
     el.typeCard.classList.remove('feedback-correct', 'feedback-wrong');
@@ -257,7 +409,7 @@ function renderWordType(state) {
     el.typeInput.disabled = false;
     el.btnTypeSubmit.classList.remove('hidden');
     el.btnTypeNext.classList.add('hidden');
-    if (el.settingsModal.classList.contains('hidden') && el.gameOverModal.classList.contains('hidden')) {
+    if (!isModalOpen()) {
       setTimeout(() => el.typeInput.focus(), 10);
     }
   }
@@ -268,6 +420,7 @@ function renderGameOver(state) {
     el.gameOverModal.classList.add('hidden');
     return;
   }
+  timerActive = false;
   el.goScore.textContent = String(state.score);
   el.goBestStreak.textContent = String(state.bestStreak);
   el.goAccuracy.textContent = `%${state.accuracyPct}`;
@@ -291,7 +444,7 @@ function renderWeakChips(container, weakList) {
 
 function renderSettingsModal() {
   const state = engine.getState();
-  const masteryMap = engine.getMasteryMap();
+  const masteryMap = engine.getMasteryMap(masteryModalScript);
 
   el.rowChips.innerHTML = '';
   KANA_ROWS.forEach((row) => {
@@ -313,6 +466,7 @@ function renderSettingsModal() {
       clearAutoAdvance();
       questionLocked = false;
       engine.setEnabledRows(Array.from(current));
+      resetQuizTimer();
       renderAll();
       renderSettingsModal();
     });
@@ -321,6 +475,16 @@ function renderSettingsModal() {
 
   el.toggleDakuten.checked = Boolean(state.includeDakuten);
   renderWeakChips(el.weakKanaChips, state.weakKanaList);
+
+  el.masteryTabBtns.forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.masteryScript === masteryModalScript);
+  });
+
+  const isKatakana = masteryModalScript === 'katakana';
+  el.masteryBasicLabel.textContent = isKatakana ? 'Temel Katakana (46)' : 'Temel Hiragana (46)';
+  el.masteryDakutenLabel.textContent = isKatakana
+    ? 'Katakana Dakuten & Handakuten (25)'
+    : 'Hiragana Dakuten & Handakuten (25)';
 
   const buildGrid = (container, list) => {
     container.innerHTML = '';
@@ -345,8 +509,8 @@ function renderSettingsModal() {
     });
   };
 
-  buildGrid(el.masteryGridBasic, BASIC_KANA);
-  buildGrid(el.masteryGridDakuten, DAKUTEN_KANA);
+  buildGrid(el.masteryGridBasic, isKatakana ? BASIC_KATAKANA : BASIC_KANA);
+  buildGrid(el.masteryGridDakuten, isKatakana ? DAKUTEN_KATAKANA : DAKUTEN_KANA);
 }
 
 function renderAll() {
@@ -381,11 +545,11 @@ function handleQuizAnswer(romaji) {
   if (!result || !result.ok) return result;
 
   questionLocked = true;
+  timerActive = false;
   const state = engine.getState();
   renderTopAndStats(state);
 
-  // Update mastery bar live for current kana
-  const masteryMap = engine.getMasteryMap();
+  const masteryMap = engine.getMasteryMap('mixed');
   const curPct = Math.round((masteryMap[result.char]?.mastery) || 0);
   el.quizKanaMasteryText.textContent = `Ustalık: %${curPct}`;
   el.quizKanaMasteryBar.style.width = `${curPct}%`;
@@ -424,6 +588,55 @@ function handleQuizAnswer(romaji) {
   return result;
 }
 
+function handleQuizTimeout() {
+  const preState = engine.getState();
+  if (preState.gameOver || preState.mode !== MODES.KANA_QUIZ || preState.tempo !== TEMPOS.CHALLENGE) {
+    return null;
+  }
+  if (questionLocked) {
+    advanceQuestionNow();
+  }
+
+  timerRemaining = 0;
+  timerActive = false;
+  updateTimerVisual();
+
+  const result = engine.handleKanaTimeout();
+  if (!result || !result.ok) return result;
+
+  questionLocked = true;
+  const state = engine.getState();
+  renderTopAndStats(state);
+
+  const buttons = Array.from(el.quizChoices.querySelectorAll('.choice-btn'));
+  buttons.forEach((btn) => {
+    btn.disabled = true;
+    if (btn.dataset.romaji === result.expectedRomaji) {
+      btn.classList.add('is-correct');
+    }
+  });
+
+  if (typeof audio.playTimeout === 'function') {
+    audio.playTimeout();
+  } else {
+    audio.playWrong();
+  }
+
+  el.quizCard.classList.remove('feedback-correct');
+  el.quizCard.classList.add('feedback-wrong');
+  el.quizFeedback.className = 'card-feedback is-wrong';
+  el.quizFeedback.textContent = `⏱ Süre Doldu! Doğru cevap: ${result.char} = ${result.expectedRomaji}`;
+
+  if (result.gameOver) {
+    audio.playGameOver();
+    renderGameOver(state);
+  } else {
+    scheduleAdvance(1350);
+  }
+
+  return result;
+}
+
 function handleWordTileClick(tileIdOrIndex) {
   audio.unlock();
   const beforeState = engine.getState();
@@ -442,7 +655,6 @@ function handleWordTileClick(tileIdOrIndex) {
 
   audio.playTileTap();
   const res = engine.toggleWordTile(resolvedTileId);
-  hintedTileId = null;
 
   const afterState = engine.getState();
   renderWordBuild(afterState);
@@ -470,17 +682,19 @@ function applyWordBuildResult(result, state) {
   el.btnBuildClear.disabled = true;
   el.btnBuildHint.disabled = true;
 
+  const expectedText = result.expectedHiragana || getWordText(result.word);
+
   if (result.correct) {
     audio.playWordComplete();
     el.buildCard.classList.add('feedback-correct');
     el.buildFeedback.className = 'card-feedback is-correct';
-    el.buildFeedback.textContent = `✓ Harika! ${result.expectedHiragana} (${result.word.romaji}) — ${result.word.english}`;
+    el.buildFeedback.textContent = `✓ Harika! ${expectedText} (${result.word.romaji}) — ${result.word.english}`;
     scheduleAdvance(1050);
   } else {
     audio.playWrong();
     el.buildCard.classList.add('feedback-wrong');
     el.buildFeedback.className = 'card-feedback is-wrong';
-    el.buildFeedback.textContent = `✕ Doğru yazılış: ${result.expectedHiragana} (${result.word.romaji})`;
+    el.buildFeedback.textContent = `✕ Doğru yazılış: ${expectedText} (${result.word.romaji})`;
     if (result.gameOver) {
       audio.playGameOver();
       renderGameOver(state);
@@ -509,11 +723,13 @@ function handleWordTyping(rawText) {
   renderTopAndStats(state);
   el.typeInput.disabled = true;
 
+  const wordText = getWordText(result.word);
+
   if (result.correct) {
     audio.playCorrect(state.streak);
     el.typeCard.classList.add('feedback-correct');
     el.typeFeedback.className = 'card-feedback is-correct';
-    el.typeFeedback.textContent = `✓ Doğru! ${result.word.hiragana} = ${result.expectedRomaji}`;
+    el.typeFeedback.textContent = `✓ Doğru! ${wordText} = ${result.expectedRomaji}`;
     scheduleAdvance(900);
   } else {
     audio.playWrong();
@@ -536,6 +752,8 @@ function handleWordTyping(rawText) {
 function openSettings() {
   audio.unlock();
   audio.playUiClick();
+  const state = engine.getState();
+  masteryModalScript = state.script === 'katakana' ? 'katakana' : 'hiragana';
   resetConfirmArmed = false;
   el.btnResetProgress.classList.remove('confirming');
   el.btnResetProgress.textContent = 'İlerlemeyi Sıfırla';
@@ -545,6 +763,7 @@ function openSettings() {
 
 function closeSettings() {
   el.settingsModal.classList.add('hidden');
+  timerLastTickMs = performance.now();
   if (engine.getState().mode === MODES.WORD_TYPE && !questionLocked) {
     el.typeInput.focus();
   }
@@ -558,8 +777,8 @@ el.modeTabs.forEach((btn) => {
     audio.playUiClick();
     clearAutoAdvance();
     questionLocked = false;
-    hintedTileId = null;
     engine.setMode(btn.dataset.mode);
+    resetQuizTimer();
     renderAll();
   });
 });
@@ -570,9 +789,42 @@ el.tempoBtns.forEach((btn) => {
     audio.playUiClick();
     clearAutoAdvance();
     questionLocked = false;
-    hintedTileId = null;
     engine.setTempo(btn.dataset.tempo);
+    resetQuizTimer();
     renderAll();
+  });
+});
+
+el.scriptBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    audio.unlock();
+    audio.playUiClick();
+    clearAutoAdvance();
+    questionLocked = false;
+    engine.setScript(btn.dataset.script);
+    resetQuizTimer();
+    renderAll();
+  });
+});
+
+el.diffBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    audio.unlock();
+    audio.playUiClick();
+    clearAutoAdvance();
+    questionLocked = false;
+    engine.setDifficulty(btn.dataset.difficulty);
+    resetQuizTimer();
+    renderAll();
+  });
+});
+
+el.masteryTabBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    audio.unlock();
+    audio.playUiClick();
+    masteryModalScript = btn.dataset.masteryScript;
+    renderSettingsModal();
   });
 });
 
@@ -595,6 +847,7 @@ el.btnRowsAll.addEventListener('click', () => {
   clearAutoAdvance();
   questionLocked = false;
   engine.setEnabledRows(KANA_ROWS.map((r) => r.id));
+  resetQuizTimer();
   renderAll();
   renderSettingsModal();
 });
@@ -605,6 +858,7 @@ el.btnRowsFirst3.addEventListener('click', () => {
   clearAutoAdvance();
   questionLocked = false;
   engine.setEnabledRows(KANA_ROWS.slice(0, 3).map((r) => r.id));
+  resetQuizTimer();
   renderAll();
   renderSettingsModal();
 });
@@ -615,6 +869,7 @@ el.toggleDakuten.addEventListener('change', (e) => {
   clearAutoAdvance();
   questionLocked = false;
   engine.setIncludeDakuten(Boolean(e.target.checked));
+  resetQuizTimer();
   renderAll();
   renderSettingsModal();
 });
@@ -640,6 +895,7 @@ el.btnResetProgress.addEventListener('click', () => {
   clearAutoAdvance();
   questionLocked = false;
   engine.resetProgress();
+  resetQuizTimer();
   renderAll();
   renderSettingsModal();
 });
@@ -704,6 +960,7 @@ el.btnGoRestart.addEventListener('click', () => {
   clearAutoAdvance();
   questionLocked = false;
   engine.restartRun();
+  resetQuizTimer();
   renderAll();
 });
 
@@ -713,6 +970,7 @@ el.btnGoPractice.addEventListener('click', () => {
   clearAutoAdvance();
   questionLocked = false;
   engine.setTempo(TEMPOS.PRACTICE);
+  resetQuizTimer();
   renderAll();
 });
 
@@ -730,9 +988,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
 
-  if (!el.settingsModal.classList.contains('hidden') || !el.gameOverModal.classList.contains('hidden')) {
-    return;
-  }
+  if (isModalOpen()) return;
 
   const state = engine.getState();
 
@@ -847,41 +1103,72 @@ function initSakuraBackdrop() {
 }
 
 // ===== QA VERIFICATION HOOK =====
+function getExtendedState() {
+  const st = engine.getState();
+  return {
+    ...st,
+    script: st.script,
+    difficulty: st.difficulty,
+    timerActive,
+    timerRemaining: Number(timerRemaining.toFixed(2)),
+    timerDuration,
+  };
+}
+
 window.__HIRAGANA_GAME__ = {
-  getState: () => engine.getState(),
+  getState: () => getExtendedState(),
   setMode: (mode) => {
     clearAutoAdvance();
     questionLocked = false;
-    hintedTileId = null;
     engine.setMode(mode);
+    resetQuizTimer();
     renderAll();
-    return engine.getState();
+    return getExtendedState();
   },
   setTempo: (tempo) => {
     clearAutoAdvance();
     questionLocked = false;
-    hintedTileId = null;
     engine.setTempo(tempo);
+    resetQuizTimer();
     renderAll();
-    return engine.getState();
+    return getExtendedState();
+  },
+  setScript: (script) => {
+    clearAutoAdvance();
+    questionLocked = false;
+    engine.setScript(script);
+    resetQuizTimer();
+    renderAll();
+    return getExtendedState();
+  },
+  setDifficulty: (difficulty) => {
+    clearAutoAdvance();
+    questionLocked = false;
+    engine.setDifficulty(difficulty);
+    resetQuizTimer();
+    renderAll();
+    return getExtendedState();
   },
   setIncludeDakuten: (bool) => {
     clearAutoAdvance();
     questionLocked = false;
     engine.setIncludeDakuten(Boolean(bool));
+    resetQuizTimer();
     renderAll();
     if (!el.settingsModal.classList.contains('hidden')) renderSettingsModal();
-    return engine.getState();
+    return getExtendedState();
   },
   setEnabledRows: (rows) => {
     clearAutoAdvance();
     questionLocked = false;
     engine.setEnabledRows(rows);
+    resetQuizTimer();
     renderAll();
     if (!el.settingsModal.classList.contains('hidden')) renderSettingsModal();
-    return engine.getState();
+    return getExtendedState();
   },
   answerQuiz: (romaji) => handleQuizAnswer(romaji),
+  forceTimeout: () => handleQuizTimeout(),
   clickWordTile: (idx) => handleWordTileClick(idx),
   submitTyping: (text) => {
     el.typeInput.value = text;
@@ -892,22 +1179,25 @@ window.__HIRAGANA_GAME__ = {
   restartRun: () => {
     clearAutoAdvance();
     questionLocked = false;
-    hintedTileId = null;
     engine.restartRun();
+    resetQuizTimer();
     renderAll();
-    return engine.getState();
+    return getExtendedState();
   },
   resetProgress: () => {
     clearAutoAdvance();
     questionLocked = false;
-    hintedTileId = null;
     engine.resetProgress();
+    resetQuizTimer();
     renderAll();
     if (!el.settingsModal.classList.contains('hidden')) renderSettingsModal();
-    return engine.getState();
+    return getExtendedState();
   },
 };
 
 // Boot
 initSakuraBackdrop();
+resetQuizTimer();
 renderAll();
+timerLastTickMs = performance.now();
+requestAnimationFrame(tickQuizTimer);

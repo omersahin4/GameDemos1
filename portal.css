@@ -25,6 +25,9 @@
   --dig-emerald: #10b981;
   --dig-gold: #f59e0b;
   --dig-sky: #38bdf8;
+  --ms-emerald: #10b981;
+  --ms-gold: #fbbf24;
+  --ms-crimson: #ef4444;
 
   --font-ui: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
@@ -122,6 +125,14 @@ body {
   background: radial-gradient(circle, rgba(16, 185, 129, 0.32) 0%, rgba(245, 158, 11, 0.24) 52%, transparent 74%);
 }
 
+.aura-ms {
+  width: 520px;
+  height: 520px;
+  bottom: -195px;
+  right: 4%;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.28) 0%, rgba(251, 191, 36, 0.22) 44%, rgba(239, 68, 68, 0.24) 70%, transparent 82%);
+}
+
 .grid-overlay {
   position: absolute;
   inset: 0;
@@ -199,7 +210,7 @@ body {
   color: var(--text-secondary);
 }
 
-/* ==================== GAME CARDS GRID (BALANCED 4 + 3 CENTERED) ==================== */
+/* ==================== GAME CARDS GRID (SYMMETRIC 4x2 GRID) ==================== */
 .games-grid {
   display: flex;
   flex-wrap: wrap;
@@ -262,6 +273,11 @@ body {
 .card-dig:hover {
   border-color: rgba(52, 211, 153, 0.62);
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.7), 0 0 38px rgba(16, 185, 129, 0.26), 0 0 24px rgba(245, 158, 11, 0.2);
+}
+
+.card-ms:hover {
+  border-color: rgba(251, 191, 36, 0.66);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.74), 0 0 38px rgba(16, 185, 129, 0.24), 0 0 24px rgba(239, 68, 68, 0.24);
 }
 
 /* Preview Area */
@@ -348,6 +364,12 @@ body {
   color: #6ee7b7;
 }
 
+.badge-ms {
+  background: rgba(8, 22, 20, 0.88);
+  border: 1px solid rgba(251, 191, 36, 0.62);
+  color: #fde047;
+}
+
 .slot-number {
   position: absolute;
   top: 12px;
@@ -398,6 +420,12 @@ body {
   color: #fef08a;
   background: rgba(6, 28, 22, 0.82);
   border-color: rgba(251, 191, 36, 0.46);
+}
+
+.slot-ms {
+  color: #fef08a;
+  background: rgba(14, 18, 22, 0.84);
+  border-color: rgba(239, 68, 68, 0.56);
 }
 
 /* Card Body */
@@ -468,6 +496,12 @@ body {
   color: #fef3c7;
 }
 
+.progress-badge-ms {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.26), rgba(251, 191, 36, 0.24), rgba(239, 68, 68, 0.26));
+  border-color: rgba(253, 224, 71, 0.62);
+  color: #fef3c7;
+}
+
 .hidden {
   display: none !important;
 }
@@ -531,6 +565,12 @@ body {
   color: #d1fae5;
   background: rgba(16, 185, 129, 0.18);
   border-color: rgba(251, 191, 36, 0.38);
+}
+
+.tag-ms {
+  color: #fef3c7;
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(251, 191, 36, 0.4);
 }
 
 /* Play CTA */
@@ -625,6 +665,14 @@ body {
   background: linear-gradient(135deg, #34d399 0%, #10b981 46%, #fbbf24 100%);
   border: 1px solid rgba(254, 240, 138, 0.68);
   box-shadow: 0 8px 24px rgba(16, 185, 129, 0.34), 0 4px 14px rgba(245, 158, 11, 0.24);
+}
+
+.play-btn-ms {
+  color: #fffbeb;
+  background: linear-gradient(135deg, #059669 0%, #d97706 48%, #dc2626 100%);
+  border: 1px solid rgba(253, 224, 71, 0.72);
+  box-shadow: 0 8px 24px rgba(217, 119, 6, 0.34), 0 4px 16px rgba(220, 38, 38, 0.28);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 /* ==================== COMING SOON CARD ==================== */

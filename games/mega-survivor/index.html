@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mega Survivor — PS1 3D Kurt Adam Hayatta Kalma</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23101b1d'/%3E%3Cpolygon points='12,26 18,8 28,20 36,20 46,8 52,26 48,46 32,56 16,46' fill='%233d3835' stroke='%23d4a94e' stroke-width='3'/%3E%3Cpolygon points='20,30 28,33 21,36' fill='%23ffe14d'/%3E%3Cpolygon points='44,30 36,33 43,36' fill='%23ffe14d'/%3E%3Cpolygon points='28,44 32,48 36,44' fill='%23e11d48'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- PS1/PS2 Low-Res 3D Canvas (rendered at ~0.5x and upscaled with nearest-neighbor pixelated crisp edges) -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Subtle PS1 CRT scanline & damage vignette layers -->
+  <div id="crtOverlay" aria-hidden="true"></div>
+  <div id="damageVignette" aria-hidden="true"></div>
+
+  <!-- ================= IN-GAME HUD ================= -->
+  <div id="hud" class="hidden">
+    <!-- 1. TOP EDGE FULL-WIDTH RETRO XP BAR -->
+    <div id="xpBarWrap" role="progressbar" aria-label="Deneyim Çubuğu">
+      <div id="xpBarTrack">
+        <div id="xpFill"></div>
+        <div id="xpShimmer"></div>
+      </div>
+      <div id="xpOverlayInfo">
+        <span id="xpLevelBadge">LV 1</span>
+        <span id="xpText">0 / 50 XP</span>
+      </div>
+    </div>
+
+    <!-- 2. TOP-LEFT: 4 WEAPON SLOTS + 4 PASSIVE SLOTS -->
+    <aside id="slotsPanel" aria-label="Silahlar ve Pasifler">
+      <div class="slot-group">
+        <div class="slot-group-label">SİLAHLAR <span id="weaponCountLabel">1/4</span></div>
+        <div id="weaponSlots" class="slot-row"></div>
+      </div>
+      <div class="slot-group">
+        <div class="slot-group-label">PASİFLER <span id="passiveCountLabel">0/4</span></div>
+        <div id="passiveSlots" class="slot-row"></div>
+      </div>
+    </aside>
+
+    <!-- 3. TOP-CENTER: TIMER / KILLS / WAVE + BOSS HP BAR + CHEST ARROW -->
+    <div id="topCenter">
+      <div id="telemetryPill">
+        <div class="tele-item tele-timer">
+          <span class="tele-icon">⏱</span>
+          <span id="timerDisplay">00:00</span>
+        </div>
+        <span class="tele-sep"></span>
+        <div class="tele-item tele-kills">
+          <span class="tele-icon">💀</span>
+          <span id="killDisplay">0</span>
+        </div>
+        <span class="tele-sep"></span>
+        <div class="tele-item tele-wave">
+          <span id="waveDisplay">DALGA 1</span>
+          <span id="endlessBadge" class="hidden">∞ SONSUZ</span>
+        </div>
+      </div>
+
+      <!-- Boss HP Bar (visible only when a Mini-Boss or Final Boss is active) -->
+      <div id="bossBarWrap" class="hidden" aria-live="polite">
+        <div class="boss-header">
+          <span id="bossName">👑 DEV KRAL SLİME</span>
+          <span id="bossHpText">1000 / 1000</span>
+        </div>
+        <div class="boss-track">
+          <div id="bossHpTrail"></div>
+          <div id="bossHpFill"></div>
+        </div>
+      </div>
+
+      <!-- Off-Screen Golden Chest Direction Indicator -->
+      <div id="chestPointer" class="hidden" aria-live="polite">
+        <span class="chest-ptr-icon">🎁</span>
+        <span class="chest-ptr-label">Sandık</span>
+        <span id="chestPointerArrow" class="chest-ptr-arrow" aria-hidden="true">▲</span>
+        <span id="chestPointerDist" class="chest-ptr-dist">0m</span>
+      </div>
+
+      <!-- Event Toast Banner (Boss Spawn / Magnet / Chest Drop / Potion) -->
+      <div id="eventBanner" class="hidden" aria-live="polite"></div>
+    </div>
+
+    <!-- 4. TOP-RIGHT: HUB LINK, PAUSE, MUTE -->
+    <div id="topRight">
+      <a id="hubBackLink" class="hud-btn hud-link" href="../../index.html" title="Oyun Merkezine Dön">← Oyun Merkezi</a>
+      <button id="pauseBtn" class="hud-btn" type="button" title="Duraklat (P / ESC)">⏸</button>
+      <button id="muteBtn" class="hud-btn" type="button" title="Sesi Aç/Kapat (M)">🔊</button>
+    </div>
+
+    <!-- 5. BOTTOM-CENTER: WEREWOLF HP BAR + DODGE ROLL BAR + POINTER LOCK HINT -->
+    <div id="bottomCenter">
+      <div id="lockHint" class="hidden">Fare kamerası için ekrana tıkla</div>
+      <div id="bottomBarRow">
+        <div id="hpBarWrap">
+          <div class="hp-crest" aria-hidden="true">🐺</div>
+          <div class="hp-bar-body">
+            <div class="hp-track">
+              <div id="hpTrail"></div>
+              <div id="hpFill"></div>
+            </div>
+            <div class="hp-text-row">
+              <span class="hp-label">KURT ADAM</span>
+              <span id="hpText">100 / 100</span>
+              <span id="hpRegenBadge" class="hidden">+0.0/sn</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bullet-Hell Dodge Roll Readiness / Cooldown Bar -->
+        <div id="rollBarWrap" class="roll-ready" title="Takla At (Shift / Sağ Tık — Kısa Süre Hasar Almaz)">
+          <div class="roll-header">
+            <span class="roll-label">💨 TAKLA <kbd>SHIFT</kbd></span>
+            <span id="rollStatusText">HAZIR</span>
+          </div>
+          <div class="roll-track">
+            <div id="rollFill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. BOTTOM-LEFT / RIGHT CONTROL STRIP -->
+    <div id="controlStrip">
+      <span><b>WASD</b>: Hareket</span>
+      <span>•</span>
+      <span><b>Space</b>: Zıpla</span>
+      <span>•</span>
+      <span><b>Shift</b>: Takla</span>
+      <span>•</span>
+      <span><b>Fare</b>: Kamera</span>
+      <span>•</span>
+      <span><b>ESC/P</b>: Duraklat</span>
+    </div>
+  </div>
+
+  <!-- ================= TITLE OVERLAY ================= -->
+  <section id="titleOverlay" class="overlay-backdrop">
+    <div class="retro-panel title-card">
+      <div class="title-crest" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="94" height="94">
+          <defs>
+            <linearGradient id="crestBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#223532" />
+              <stop offset="100%" stop-color="#11181c" />
+            </linearGradient>
+            <linearGradient id="crestGold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffe57f" />
+              <stop offset="100%" stop-color="#c9861e" />
+            </linearGradient>
+          </defs>
+          <polygon points="60,4 110,28 102,90 60,116 18,90 10,28" fill="url(#crestBg)" stroke="url(#crestGold)" stroke-width="4" />
+          <!-- Claw slashes behind -->
+          <path d="M22,86 L88,24" stroke="#ef4444" stroke-width="4" stroke-linecap="square" opacity="0.7" />
+          <path d="M32,96 L98,34" stroke="#fbbf24" stroke-width="3" stroke-linecap="square" opacity="0.7" />
+          <!-- Low-poly Werewolf head -->
+          <polygon points="28,44 34,18 48,34 72,34 86,18 92,44 86,72 60,94 34,72" fill="#3a3533" stroke="#181615" stroke-width="3" />
+          <polygon points="48,34 60,26 72,34 68,62 60,72 52,62" fill="#524a45" />
+          <!-- Glowing yellow eyes -->
+          <polygon points="39,50 52,55 41,59" fill="#ffe44d" />
+          <polygon points="81,50 68,55 79,59" fill="#ffe44d" />
+          <!-- Snout & fangs -->
+          <polygon points="53,68 67,68 60,76" fill="#1b1817" />
+          <polygon points="48,79 52,87 55,80" fill="#f8fafc" />
+          <polygon points="72,79 68,87 65,80" fill="#f8fafc" />
+        </svg>
+      </div>
+
+      <div class="title-kicker">PS1 / PS2 LOW-POLY 3D HORDE SURVIVOR</div>
+      <h1 class="game-title">MEGA SURVIVOR</h1>
+      <p class="title-subtitle">
+        Karanlık çam ormanında kurt adam olarak canavar sürülerine karşı hayatta kal, 6 silah ve 6 pasifle güçlen, boss sandıklarını aç ve 05:00'da Vampir Lordu'nu yen!
+      </p>
+
+      <div id="titleBestStats" class="stats-strip">
+        <div class="stat-box">
+          <span class="stat-label">EN İYİ SÜRE</span>
+          <strong id="bestTimeVal">00:00</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">EN ÇOK ÖLDÜRME</span>
+          <strong id="bestKillsVal">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">EN YÜKSEK SEVİYE</span>
+          <strong id="bestLevelVal">LV 1</strong>
+        </div>
+      </div>
+
+      <div id="titleBossClearedBadge" class="cleared-badge hidden">
+        👑 VAMPİR LORDU YENİLDİ
+      </div>
+
+      <div class="controls-grid">
+        <span><b>WASD</b> Hareket &amp; Rampalar</span>
+        <span><b>SPACE</b> Düşman Üstünden Zıpla</span>
+        <span><b>SHIFT / SAĞ TIK</b> Takla (Dokunulmazlık)</span>
+        <span><b>OTO SİLAH</b> 4 Silah + 4 Pasif</span>
+      </div>
+
+      <div class="title-actions">
+        <button id="startBtn" class="retro-btn primary-btn" type="button">🐺 AVA BAŞLA</button>
+        <a class="retro-btn ghost-btn" href="../../index.html">← Oyun Merkezi</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LEVEL-UP 3-CARD MODAL ================= -->
+  <section id="levelUpModal" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="levelUpTitle">
+    <div class="retro-panel levelup-panel">
+      <div class="levelup-header">
+        <span class="levelup-spark">⚡</span>
+        <h2 id="levelUpTitle">SEVİYE ATLADIN!</h2>
+        <span class="levelup-spark">⚡</span>
+      </div>
+      <p id="levelUpSub" class="modal-sub">SEVİYE 2 — Yeni bir güç seç (1 / 2 / 3)</p>
+
+      <div id="upgradeCards" class="upgrade-cards-grid"></div>
+
+      <div id="levelUpSlotSummary" class="slot-summary-bar">
+        <span>Silahlar: <b id="luWeaponSummary">1/4</b></span>
+        <span>•</span>
+        <span>Pasifler: <b id="luPassiveSummary">0/4</b></span>
+        <span>•</span>
+        <span>Maks. Seviye: <b>Lv.5</b></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= JOYFUL CHEST OPENING MODAL ================= -->
+  <section id="chestModal" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="chestHeader">
+    <div class="chest-stage">
+      <!-- Rotating golden sunburst rays behind chest -->
+      <div id="chestSunburst" class="chest-sunburst" aria-hidden="true"></div>
+      <!-- Confetti & star burst particle layer -->
+      <div id="chestConfetti" class="chest-confetti" aria-hidden="true"></div>
+
+      <div class="retro-panel chest-panel">
+        <div id="chestBadge" class="chest-tier-badge">BOSS HAZİNESİ</div>
+        <h2 id="chestHeader" class="chest-title">🎁 HAZİNE SANDIĞI!</h2>
+
+        <!-- Animated Retro Treasure Chest SVG -->
+        <div id="chestVisual" class="chest-visual state-shaking" aria-hidden="true">
+          <div class="chest-glow-orb"></div>
+          <svg class="chest-svg" viewBox="0 0 160 140" width="148" height="130">
+            <!-- Ground shadow -->
+            <ellipse cx="80" cy="126" rx="56" ry="10" fill="rgba(0,0,0,0.48)" />
+            <!-- Golden inner burst when opened -->
+            <g class="chest-inner-beam">
+              <polygon points="36,68 18,8 142,8 124,68" fill="rgba(255, 224, 92, 0.55)" />
+              <polygon points="48,68 42,14 118,14 112,68" fill="rgba(255, 249, 196, 0.72)" />
+            </g>
+            <!-- Chest Base -->
+            <g class="chest-base">
+              <rect x="28" y="66" width="104" height="54" rx="4" fill="#6b3a19" stroke="#221107" stroke-width="4" />
+              <rect x="34" y="72" width="92" height="42" fill="#824921" />
+              <!-- Wood planks -->
+              <line x1="34" y1="86" x2="126" y2="86" stroke="#572e12" stroke-width="3" />
+              <line x1="34" y1="100" x2="126" y2="100" stroke="#572e12" stroke-width="3" />
+              <!-- Golden trim straps -->
+              <rect x="28" y="66" width="14" height="54" fill="#eab308" stroke="#221107" stroke-width="3" />
+              <rect x="118" y="66" width="14" height="54" fill="#eab308" stroke="#221107" stroke-width="3" />
+              <rect x="28" y="110" width="104" height="10" fill="#ca8a04" stroke="#221107" stroke-width="3" />
+              <!-- Center lock plate -->
+              <rect x="68" y="64" width="24" height="24" rx="3" fill="#facc15" stroke="#221107" stroke-width="3" />
+              <circle cx="80" cy="74" r="3.5" fill="#1e1209" />
+              <rect x="78.2" y="75" width="3.6" height="7" fill="#1e1209" />
+            </g>
+            <!-- Chest Lid (pivots open!) -->
+            <g class="chest-lid">
+              <path d="M26,66 L26,42 Q26,28 42,28 L118,28 Q134,28 134,42 L134,66 Z" fill="#7c441e" stroke="#221107" stroke-width="4" />
+              <path d="M32,62 L32,44 Q32,34 44,34 L116,34 Q128,34 128,44 L128,62 Z" fill="#9a5727" />
+              <rect x="28" y="28" width="14" height="38" fill="#facc15" stroke="#221107" stroke-width="3" />
+              <rect x="118" y="28" width="14" height="38" fill="#facc15" stroke="#221107" stroke-width="3" />
+              <rect x="72" y="28" width="16" height="38" fill="#facc15" stroke="#221107" stroke-width="3" />
+              <rect x="26" y="56" width="108" height="10" fill="#eab308" stroke="#221107" stroke-width="3" />
+              <!-- Highlight shine -->
+              <rect x="46" y="36" width="22" height="6" rx="2" fill="rgba(255,255,255,0.28)" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Slot spinner box shown during anticipation buildup -->
+        <div id="chestSpinner" class="chest-spinner">
+          <div id="chestSpinnerIcon" class="spinner-icon">⚔️</div>
+          <div id="chestSpinnerName" class="spinner-name">Hazine Aranıyor...</div>
+        </div>
+
+        <!-- Reward Cards List revealed on pop -->
+        <div id="chestRewards" class="chest-rewards hidden"></div>
+
+        <!-- Bonus Heal Pill -->
+        <div id="chestBonusNote" class="chest-bonus-note hidden">🧪 Bonus: +30 Can Yenilendi!</div>
+
+        <div id="chestSkipHint" class="chest-skip-hint">Hızlandırmak için tıkla veya Space'e bas</div>
+        <button id="chestContinueBtn" class="retro-btn gold-btn hidden" type="button">✨ DEVAM ET</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PAUSE MODAL ================= -->
+  <section id="pauseModal" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <div class="retro-panel modal-compact">
+      <h2 id="pauseTitle" class="modal-heading">⏸ DURAKLATILDI</h2>
+      <div class="stats-strip compact-stats">
+        <div class="stat-box">
+          <span class="stat-label">SÜRE</span>
+          <strong id="pauseTime">00:00</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">ÖLDÜRME</span>
+          <strong id="pauseKills">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">SEVİYE</span>
+          <strong id="pauseLevel">LV 1</strong>
+        </div>
+      </div>
+      <div class="modal-actions-col">
+        <button id="resumeBtn" class="retro-btn primary-btn" type="button">▶ DEVAM ET</button>
+        <button id="pauseRestartBtn" class="retro-btn secondary-btn" type="button">↻ YENİDEN BAŞLAT</button>
+        <a class="retro-btn ghost-btn" href="../../index.html">← OYUN MERKEZİ</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VICTORY MODAL ================= -->
+  <section id="victoryModal" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+    <div class="retro-panel modal-victory">
+      <div class="victory-crown" aria-hidden="true">👑</div>
+      <h2 id="victoryTitle" class="modal-heading gold-text">ZAFER! VAMPİR LORDU YENİLDİ!</h2>
+      <p class="modal-sub">Karanlık orman kurtarıldı — ama avı sonsuza kadar sürdürebilirsin!</p>
+
+      <div id="victoryRecordBadge" class="new-record-badge hidden">★ YENİ REKOR! ★</div>
+
+      <div class="stats-strip">
+        <div class="stat-box">
+          <span class="stat-label">GEÇEN SÜRE</span>
+          <strong id="victoryTime">05:00</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">ÖLDÜRME</span>
+          <strong id="victoryKills">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">SEVİYE</span>
+          <strong id="victoryLevel">LV 1</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions-col">
+        <button id="endlessBtn" class="retro-btn gold-btn" type="button">∞ SONSUZ MODDA DEVAM ET</button>
+        <button id="victoryRestartBtn" class="retro-btn secondary-btn" type="button">↻ YENİDEN BAŞLAT</button>
+        <a class="retro-btn ghost-btn" href="../../index.html">← OYUN MERKEZİ</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GAME OVER MODAL ================= -->
+  <section id="gameOverModal" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+    <div class="retro-panel modal-gameover">
+      <div class="gameover-skull" aria-hidden="true">💀</div>
+      <h2 id="gameOverTitle" class="modal-heading crimson-text">YIKILDIN</h2>
+      <p class="modal-sub">Karanlık sürü bu gece seni alt etti. Daha güçlü dön!</p>
+
+      <div id="gameOverRecordBadge" class="new-record-badge hidden">★ YENİ REKOR! ★</div>
+
+      <div class="stats-strip">
+        <div class="stat-box">
+          <span class="stat-label">HAYATTA KALMA</span>
+          <strong id="overTime">00:00</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">ÖLDÜRME</span>
+          <strong id="overKills">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">SEVİYE</span>
+          <strong id="overLevel">LV 1</strong>
+        </div>
+      </div>
+
+      <div class="over-best-row">
+        En İyi Süre: <b id="overBestTime">00:00</b> • En Çok Öldürme: <b id="overBestKills">0</b>
+      </div>
+
+      <div class="modal-actions-col">
+        <button id="retryBtn" class="retro-btn crimson-btn" type="button">🐺 TEKRAR DENE</button>
+        <a class="retro-btn ghost-btn" href="../../index.html">← OYUN MERKEZİ</a>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

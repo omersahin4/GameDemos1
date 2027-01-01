@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Derin Kazı 3D — Low-Poly 3D Maden Oyunu</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M16 50 L42 24 L47 29 L21 55 Z' fill='%23d97706'/%3E%3Cpath d='M22 14 C33 12 45 18 52 29 L46 34 C40 25 32 21 22 22 Z' fill='url(%23g)' stroke='%23e0f2fe' stroke-width='2'/%3E%3Cpolygon points='16,28 21,23 26,28 21,33' fill='%23fbbf24'/%3E%3C/svg%3E"
+  />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="Derin Kazı 3D Oyun Alanı"></canvas>
+
+  <!-- Teleport flash overlay -->
+  <div id="teleport-flash" class="teleport-flash" aria-hidden="true"></div>
+
+  <!-- Main HUD Layer -->
+  <div id="hud" class="hud" aria-live="polite">
+    <!-- Top-Left: Gold + Passive Income + Backpack -->
+    <section class="hud-top-left" aria-label="Kaynak Durumu">
+      <div class="hud-card gold-card">
+        <div class="gold-main">
+          <span class="hud-icon" aria-hidden="true">💰</span>
+          <span class="gold-amount"><strong id="gold-value">0</strong> Altın</span>
+        </div>
+        <span id="passive-badge" class="passive-badge" title="Otomatik Kazıcı Pasif Geliri">+0/sn</span>
+      </div>
+
+      <div id="backpack-card" class="hud-card backpack-card">
+        <div class="backpack-header">
+          <span class="backpack-label">🎒 Çanta</span>
+          <span id="backpack-count" class="backpack-count">0 / 15</span>
+        </div>
+        <div class="bar-track backpack-track">
+          <div id="backpack-fill" class="bar-fill backpack-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top-Right: Navigation, Sound, and Near-Shop Hint -->
+    <nav class="hud-top-right" aria-label="Oyun Araçları">
+      <button type="button" id="shop-hint-btn" class="hud-btn shop-hint-btn hidden" title="Satış & Yükseltme Merkezini Aç (E)">
+        <span class="btn-key">E</span>
+        <span>Mağaza</span>
+      </button>
+      <button type="button" id="sound-toggle-btn" class="hud-btn icon-btn" title="Sesi Aç / Kapat (M)" aria-label="Sesi Aç veya Kapat">
+        🔊
+      </button>
+      <a href="../../index.html" id="back-hub-btn" class="hud-btn back-btn">
+        ← Oyun Merkezi
+      </a>
+    </nav>
+
+    <!-- Right-Side: Vertical Depth Meter (Zorunlu) -->
+    <aside id="depth-meter" class="depth-meter" aria-label="Derinlik Ölçer">
+      <div class="depth-meter-accent" id="depth-meter-accent"></div>
+      <div class="depth-header">DERİNLİK</div>
+      <div id="depth-value" class="depth-value">0m</div>
+
+      <div id="layer-pill" class="layer-pill">
+        <span id="layer-dot" class="layer-dot"></span>
+        <span id="layer-name" class="layer-name">Toprak Katmanı</span>
+      </div>
+
+      <div id="next-layer-text" class="next-layer-text">Sonraki: 11m</div>
+
+      <div class="stratum-wrapper" aria-hidden="true">
+        <div class="stratum-track" id="stratum-track">
+          <div class="stratum-zone zone-dirt" data-layer="0" title="0m - 10m Toprak Katmanı"></div>
+          <div class="stratum-zone zone-stone" data-layer="1" title="11m - 25m Taş Katmanı"></div>
+          <div class="stratum-zone zone-hardrock" data-layer="2" title="26m - 45m Sert Kaya Katmanı"></div>
+          <div class="stratum-zone zone-granite" data-layer="3" title="46m - 75m Granit Katmanı"></div>
+          <div class="stratum-zone zone-obsidian" data-layer="4" title="76m+ Obsidyen &amp; Çekirdek"></div>
+          <div id="depth-marker" class="depth-marker" style="top: 0%;">
+            <span class="depth-marker-dot"></span>
+          </div>
+        </div>
+        <div class="stratum-ticks">
+          <span>0m</span>
+          <span>11m</span>
+          <span>26m</span>
+          <span>46m</span>
+          <span>76m+</span>
+        </div>
+      </div>
+
+      <div class="record-row">
+        <span>🏆 Rekor:</span>
+        <strong id="record-depth">0m</strong>
+      </div>
+    </aside>
+
+    <!-- Center Crosshair & Minimal Target Block Info -->
+    <div id="crosshair" class="crosshair" aria-hidden="true">
+      <span class="ch-line ch-top"></span>
+      <span class="ch-line ch-bottom"></span>
+      <span class="ch-line ch-left"></span>
+      <span class="ch-line ch-right"></span>
+      <span class="ch-dot"></span>
+    </div>
+
+    <div id="target-info" class="target-info hidden" aria-hidden="true">
+      <div class="target-top">
+        <span id="target-swatch" class="target-swatch"></span>
+        <span id="target-name" class="target-name">Toprak</span>
+        <span id="target-value" class="target-value">~2 Altın</span>
+      </div>
+      <div class="target-hp-row">
+        <div class="bar-track target-hp-track">
+          <div id="target-hp-fill" class="bar-fill target-hp-fill" style="width: 100%;"></div>
+        </div>
+        <span id="target-hp-text" class="target-hp-text">12/12</span>
+      </div>
+    </div>
+
+    <!-- Treasure Chest Golden Floating Popup -->
+    <div id="chest-banner" class="chest-banner hidden" role="status">
+      <span class="chest-sparkle" aria-hidden="true">✨</span>
+      <span id="chest-banner-text">+120 Altın! (Hazine)</span>
+    </div>
+
+    <!-- General Toast Stack (sales, upgrades, alerts) -->
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+    <!-- Full Backpack Warning Banner -->
+    <div id="backpack-warning" class="backpack-warning hidden" role="alert">
+      🎒 Çanta Dolu! <kbd>T</kbd> ile yüzeye dön
+    </div>
+
+    <!-- Bottom Compact Controls Strip -->
+    <footer class="hud-bottom-strip" aria-label="Kontroller">
+      <span><kbd>WASD</kbd> Hareket</span>
+      <span class="sep">|</span>
+      <span><kbd>Space</kbd> Zıpla</span>
+      <span class="sep">|</span>
+      <span><kbd>Sol Tık</kbd> Kaz</span>
+      <span class="sep">|</span>
+      <span><kbd>T</kbd> Yüzeye Işınlan</span>
+      <span class="sep">|</span>
+      <span><kbd>E</kbd> Mağaza</span>
+      <span class="sep">|</span>
+      <span><kbd>ESC</kbd> Fare</span>
+    </footer>
+  </div>
+
+  <!-- Start / Pause Overlay -->
+  <div id="start-overlay" class="overlay-backdrop" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+    <!-- Initial Title Card -->
+    <div id="start-card" class="overlay-card start-card">
+      <div class="overlay-badge">3D LOW-POLY MADENCİLİK</div>
+      <h1 id="overlay-title" class="game-title">DERİN KAZI 3D</h1>
+      <p class="game-subtitle">
+        Maden ocağına in, değerli cevherleri ve gizli hazine sandıklarını ortaya çıkar;
+        ekipmanını geliştirip dünyanın çekirdeğine ulaş!
+      </p>
+
+      <div class="start-features">
+        <div class="feature-chip"><span>⛏</span> 5 Derinlik Katmanı</div>
+        <div class="feature-chip"><span>✨</span> Nadir Hazine Sandıkları</div>
+        <div class="feature-chip"><span>⚙</span> Otomatik Kazıcı &amp; Genişleme</div>
+      </div>
+
+      <div class="start-controls-grid">
+        <div><kbd>WASD</kbd> Hareket &amp; <kbd>Space</kbd> Zıpla</div>
+        <div><kbd>Sol Tık</kbd> Blok Kaz (Basılı Tut)</div>
+        <div><kbd>T</kbd> Anında Yüzeye Işınlan</div>
+        <div><kbd>E</kbd> Satış &amp; Yükseltme Merkezi</div>
+      </div>
+
+      <div class="overlay-actions">
+        <button type="button" id="start-play-btn" class="primary-btn start-play-btn">
+          ⛏ KAZIYA BAŞLA
+        </button>
+        <a href="../../index.html" class="secondary-btn">← Oyun Merkezi</a>
+      </div>
+    </div>
+
+    <!-- Minimal Pause / Resume Card (shown on ESC) -->
+    <div id="pause-card" class="overlay-card pause-card hidden">
+      <div class="overlay-badge">DURAKLATILDI</div>
+      <h2 class="pause-title">DERİN KAZI 3D</h2>
+      <p class="pause-hint">Fare serbest bırakıldı. Devam etmek veya mağazaya geçmek için seçin.</p>
+      <div class="pause-actions">
+        <button type="button" id="resume-btn" class="primary-btn">▶ Devam Et</button>
+        <button type="button" id="pause-shop-btn" class="gold-btn">🏪 Mağaza</button>
+        <a href="../../index.html" class="secondary-btn">← Oyun Merkezi</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sales & Upgrade Center Modal -->
+  <div id="shop-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shop-modal-title">
+    <div class="shop-modal-panel">
+      <header class="shop-header">
+        <div class="shop-title-group">
+          <h2 id="shop-modal-title">🏪 Satış &amp; Yükseltme Merkezi</h2>
+          <p class="shop-subtitle">Cevherlerini altına çevir ve ekipmanını yükselt</p>
+        </div>
+        <div class="shop-header-right">
+          <div class="modal-gold-pill">
+            <span>💰 <strong id="modal-gold">0</strong> Altın</span>
+            <span id="modal-passive" class="modal-passive">+0/sn</span>
+          </div>
+          <button type="button" id="shop-close-btn" class="modal-close-btn" aria-label="Mağazayı Kapat">✕</button>
+        </div>
+      </header>
+
+      <!-- Sales Section -->
+      <section class="shop-section sell-section" aria-label="Satış Bölümü">
+        <div class="section-top">
+          <h3>🎒 Satış Bölümü</h3>
+          <span id="modal-backpack-status" class="section-pill">0 / 15 Blok</span>
+        </div>
+        <div id="sell-ore-chips" class="ore-chips-grid">
+          <div class="empty-ore-msg">Çantanız boş — maden ocağında cevher kazın!</div>
+        </div>
+        <button type="button" id="sell-all-btn" class="sell-all-btn" disabled>
+          💰 Çantayı Boşalt / Hepsini Sat (+0 Altın)
+        </button>
+      </section>
+
+      <!-- 4 Upgrades Section -->
+      <section class="shop-section upgrades-section" aria-label="Yükseltmeler">
+        <div class="section-top">
+          <h3>⬆ Ekipman &amp; Maden Yükseltmeleri</h3>
+          <span class="section-hint">Kalıcı ilerleme otomatik kaydedilir</span>
+        </div>
+
+        <div class="upgrades-grid" id="upgrades-grid">
+          <!-- 1. Kazma Gücü -->
+          <article class="upgrade-card" data-upgrade="pickaxe">
+            <div class="upgrade-card-top">
+              <div class="upgrade-title-wrap">
+                <span class="upgrade-icon" aria-hidden="true">⛏</span>
+                <div>
+                  <h4>Kazma Gücü</h4>
+                  <p class="upgrade-desc">Hasarı artırır &amp; yeni kazma kademesi açar</p>
+                </div>
+              </div>
+              <span id="upg-pickaxe-lvl" class="lvl-badge">Sv. 1</span>
+            </div>
+            <div id="upg-pickaxe-preview" class="upgrade-preview">Tahta (12 Hasar) → Taş (22 Hasar)</div>
+            <button type="button" id="upg-pickaxe-btn" class="upgrade-buy-btn" data-upgrade-btn="pickaxe">
+              💰 35 Altın
+            </button>
+          </article>
+
+          <!-- 2. Çanta Kapasitesi -->
+          <article class="upgrade-card" data-upgrade="backpack">
+            <div class="upgrade-card-top">
+              <div class="upgrade-title-wrap">
+                <span class="upgrade-icon" aria-hidden="true">🎒</span>
+                <div>
+                  <h4>Çanta Kapasitesi</h4>
+                  <p class="upgrade-desc">Yüzeye çıkmadan daha fazla cevher taşı</p>
+                </div>
+              </div>
+              <span id="upg-backpack-lvl" class="lvl-badge">Sv. 1</span>
+            </div>
+            <div id="upg-backpack-preview" class="upgrade-preview">15 → 30 Blok</div>
+            <button type="button" id="upg-backpack-btn" class="upgrade-buy-btn" data-upgrade-btn="backpack">
+              💰 40 Altın
+            </button>
+          </article>
+
+          <!-- 3. Otomatik Kazıcı -->
+          <article class="upgrade-card" data-upgrade="autoMiner">
+            <div class="upgrade-card-top">
+              <div class="upgrade-title-wrap">
+                <span class="upgrade-icon" aria-hidden="true">⚙</span>
+                <div>
+                  <h4>Otomatik Kazıcı</h4>
+                  <p class="upgrade-desc">Yüzeyde 3D matkap kurar &amp; pasif altın üretir</p>
+                </div>
+              </div>
+              <span id="upg-autoMiner-lvl" class="lvl-badge">Sv. 0</span>
+            </div>
+            <div id="upg-autoMiner-preview" class="upgrade-preview">Kapalı → +2/sn (3D Matkap)</div>
+            <button type="button" id="upg-autoMiner-btn" class="upgrade-buy-btn" data-upgrade-btn="autoMiner">
+              💰 90 Altın
+            </button>
+          </article>
+
+          <!-- 4. Kazı Alanı Genişletme -->
+          <article class="upgrade-card" data-upgrade="expansion">
+            <div class="upgrade-card-top">
+              <div class="upgrade-title-wrap">
+                <span class="upgrade-icon" aria-hidden="true">📐</span>
+                <div>
+                  <h4>Kazı Alanı Genişletme</h4>
+                  <p class="upgrade-desc">Mevcut tünelleri koruyarak madeni genişletir</p>
+                </div>
+              </div>
+              <span id="upg-expansion-lvl" class="lvl-badge">Sv. 0 / 3</span>
+            </div>
+            <div id="upg-expansion-preview" class="upgrade-preview">9×9 → 11×11</div>
+            <button type="button" id="upg-expansion-btn" class="upgrade-buy-btn" data-upgrade-btn="expansion">
+              💰 150 Altın
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <footer class="shop-footer">
+        <button type="button" id="reset-save-btn" class="reset-save-btn">
+          İlerlemeyi Sıfırla
+        </button>
+        <button type="button" id="modal-resume-btn" class="primary-btn modal-resume-btn">
+          ⛏ Kazıya Devam Et
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

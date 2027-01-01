@@ -15,6 +15,7 @@
     <div class="aura aura-voxel"></div>
     <div class="aura aura-arena"></div>
     <div class="aura aura-rog"></div>
+    <div class="aura aura-dig"></div>
     <div class="grid-overlay"></div>
   </div>
 
@@ -966,6 +967,278 @@
           </div>
         </div>
       </article>
+
+      <!-- OYUN 7: DERİN KAZI 3D -->
+      <article class="game-card card-dig">
+        <a class="card-preview-link" href="./games/deep-dig/index.html" aria-label="Derin Kazı 3D oyununu aç">
+          <div class="card-preview preview-dig">
+            <span class="genre-badge badge-dig">3D LOW-POLY / KAZI</span>
+            <span class="slot-number slot-dig">OYUN 07</span>
+            <svg class="preview-svg" viewBox="0 0 400 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Derin Kazı 3D low-poly maden çukuru, hazine sandığı, matkap ve elmas kazma önizleme çizimi">
+              <defs>
+                <linearGradient id="dig-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#0ea5e9" />
+                  <stop offset="58%" stop-color="#7dd3fc" />
+                  <stop offset="100%" stop-color="#e0f2fe" />
+                </linearGradient>
+                <radialGradient id="dig-sun-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+                  <stop offset="55%" stop-color="#fde047" stop-opacity="0.35" />
+                  <stop offset="100%" stop-color="#fde047" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="dig-chest-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fde047" stop-opacity="0.9" />
+                  <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.4" />
+                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="dig-crystal-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#e879f9" stop-opacity="0.72" />
+                  <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <!-- Bright Sunny Low-Poly Sky -->
+              <rect width="400" height="210" fill="url(#dig-sky)" />
+
+              <!-- Low-Poly Faceted Sun -->
+              <circle cx="322" cy="40" r="34" fill="url(#dig-sun-glow)" />
+              <polygon points="322,22 336,30 336,46 322,54 308,46 308,30" fill="#fde047" />
+              <polygon points="322,22 336,30 322,38 308,30" fill="#fef9c3" />
+
+              <!-- Geometric Low-Poly Clouds -->
+              <g fill="#ffffff" opacity="0.9">
+                <polygon points="56,36 74,24 98,26 112,38 64,42" />
+                <polygon points="74,24 98,26 88,38 64,42" fill="#f0f9ff" />
+                <polygon points="184,28 202,18 228,22 238,32 192,34" />
+                <polygon points="202,18 228,22 214,32 192,34" fill="#e0f2fe" />
+              </g>
+
+              <!-- Distant Faceted Low-Poly Mountain Range -->
+              <g>
+                <polygon points="0,84 44,44 92,84" fill="#38bdf8" opacity="0.45" />
+                <polygon points="44,44 68,84 92,84" fill="#0284c7" opacity="0.32" />
+                <polygon points="68,84 128,36 184,84" fill="#60a5fa" opacity="0.38" />
+                <polygon points="128,36 154,84 184,84" fill="#2563eb" opacity="0.24" />
+                <polygon points="228,84 282,42 344,84" fill="#38bdf8" opacity="0.42" />
+                <polygon points="282,42 312,84 344,84" fill="#0284c7" opacity="0.28" />
+              </g>
+
+              <!-- Left & Right Faceted Green Meadow Surface -->
+              <g>
+                <!-- Meadow base -->
+                <polygon points="0,78 400,78 400,104 0,104" fill="#22c55e" />
+                <!-- Low-poly bright/dark grass facets -->
+                <polygon points="0,78 72,78 52,96 0,92" fill="#4ade80" />
+                <polygon points="72,78 134,82 104,98 52,96" fill="#16a34a" />
+                <polygon points="266,82 332,78 352,96 296,98" fill="#4ade80" />
+                <polygon points="332,78 400,78 400,94 352,96" fill="#16a34a" />
+              </g>
+
+              <!-- Cozy Low-Poly Pine Tree & Mini Shop Booth on Left Rim -->
+              <g>
+                <!-- Pine Tree -->
+                <polygon points="24,80 28,80 29,64 23,64" fill="#78350f" />
+                <polygon points="14,68 26,46 38,68" fill="#15803d" />
+                <polygon points="26,46 38,68 26,66" fill="#166534" />
+                <polygon points="17,56 26,38 35,56" fill="#22c55e" />
+                <polygon points="26,38 35,56 26,54" fill="#15803d" />
+                <!-- Mini Sales Booth (Left) -->
+                <polygon points="48,66 86,66 86,84 48,84" fill="#b45309" />
+                <polygon points="72,66 86,66 86,84 72,84" fill="#92400e" />
+                <polygon points="44,67 67,54 90,67" fill="#ef4444" />
+                <polygon points="67,54 90,67 67,67" fill="#dc2626" />
+                <polygon points="54,67 67,59 80,67" fill="#fbbf24" />
+                <rect x="55" y="72" width="12" height="7" fill="#fde68a" />
+              </g>
+
+              <!-- Auto-Miner Spinning Drill Rig on Right Meadow Rim -->
+              <g>
+                <!-- Steel/Timber A-Frame Gantry -->
+                <polygon points="318,86 330,44 335,44 324,86" fill="#d97706" />
+                <polygon points="356,86 344,44 339,44 350,86" fill="#92400e" />
+                <rect x="326" y="42" width="22" height="7" fill="#475569" />
+                <rect x="324" y="57" width="26" height="4" fill="#64748b" />
+                <!-- Glowing Emerald Power Core -->
+                <polygon points="337,28 344,36 337,44 330,36" fill="#34d399" />
+                <polygon points="337,28 344,36 337,38" fill="#a7f3d0" />
+                <!-- Spinning Metallic Spiral Auger -->
+                <polygon points="331,49 343,49 337,88" fill="#cbd5e1" />
+                <polygon points="337,49 343,49 337,88" fill="#64748b" />
+                <g stroke="#0f172a" stroke-width="1.3" opacity="0.65">
+                  <line x1="332" y1="56" x2="342" y2="59" />
+                  <line x1="333" y1="64" x2="341" y2="67" />
+                  <line x1="334" y1="72" x2="340" y2="75" />
+                </g>
+                <!-- Drill Gold Sparks -->
+                <polygon points="326,84 329,81 331,85" fill="#fde047" />
+                <polygon points="344,82 348,80 347,85" fill="#fbbf24" />
+              </g>
+
+              <!-- STEPPED 3D LOW-POLY VOXEL MINE PIT (Dirt -> Stone -> Gold -> Obsidian & Crystal) -->
+              <!-- Deep pit interior backdrop -->
+              <polygon points="62,86 338,86 376,210 24,210" fill="#1e1b2e" />
+
+              <!-- Side Timber Pit Frame Rim -->
+              <polygon points="62,86 338,86 334,93 66,93" fill="#92400e" />
+              <polygon points="66,93 334,93 332,96 68,96" fill="#78350f" />
+
+              <!-- LAYER 1: DIRT & GRASS STEPPED 3D CUBES (Left & Right Upper Ledges) -->
+              <g>
+                <!-- Left Rim Dirt Block 1 -->
+                <polygon points="44,90 88,90 76,102 32,102" fill="#4ade80" />
+                <polygon points="32,102 76,102 76,126 32,126" fill="#92542b" />
+                <polygon points="76,102 88,90 88,114 76,126" fill="#6b3a1b" />
+                <!-- Left Inner Dirt Block 2 -->
+                <polygon points="88,96 132,96 120,108 76,108" fill="#a86434" />
+                <polygon points="76,108 120,108 120,130 76,130" fill="#854d27" />
+                <polygon points="120,108 132,96 132,118 120,130" fill="#5c3216" />
+
+                <!-- Right Rim Dirt Block 1 -->
+                <polygon points="312,90 356,90 368,102 324,102" fill="#4ade80" />
+                <polygon points="324,102 368,102 368,126 324,126" fill="#6b3a1b" />
+                <polygon points="312,90 324,102 324,126 312,114" fill="#92542b" />
+                <!-- Right Inner Dirt Block 2 -->
+                <polygon points="268,96 312,96 324,108 280,108" fill="#a86434" />
+                <polygon points="280,108 324,108 324,130 280,130" fill="#5c3216" />
+                <polygon points="268,96 280,108 280,130 268,118" fill="#854d27" />
+              </g>
+
+              <!-- LAYER 2: STONE & GOLD ORE STEPPED 3D CUBES -->
+              <g>
+                <!-- Left Stone Block -->
+                <polygon points="28,126 76,126 68,136 18,136" fill="#94a3b8" />
+                <polygon points="18,136 68,136 68,166 18,166" fill="#64748b" />
+                <polygon points="68,136 76,126 76,156 68,166" fill="#475569" />
+
+                <!-- Left Gold Ore Cube -->
+                <polygon points="76,126 124,126 116,136 68,136" fill="#94a3b8" />
+                <polygon points="68,136 116,136 116,164 68,164" fill="#5b6678" />
+                <polygon points="116,136 124,126 124,154 116,164" fill="#3f4959" />
+                <!-- Gold Ore Veins -->
+                <polygon points="78,142 90,140 88,150 76,150" fill="#fbbf24" />
+                <polygon points="96,150 108,148 106,158 95,156" fill="#fde047" />
+                <polygon points="86,129 98,129 94,133 83,133" fill="#fde047" />
+
+                <!-- Center Back Stone & Copper Step -->
+                <polygon points="124,114 276,114 268,124 132,124" fill="#78716c" />
+                <polygon points="132,124 268,124 268,148 132,148" fill="#57534e" />
+                <polygon points="154,130 166,129 164,138 152,137" fill="#ea580c" />
+                <polygon points="228,132 242,131 240,140 226,139" fill="#fbbf24" />
+
+                <!-- Right Stone & Gold Ore Cube -->
+                <polygon points="276,126 324,126 332,136 284,136" fill="#94a3b8" />
+                <polygon points="284,136 332,136 332,164 284,164" fill="#475569" />
+                <polygon points="276,126 284,136 284,164 276,154" fill="#64748b" />
+                <polygon points="296,142 308,141 306,151 294,150" fill="#fbbf24" />
+                <polygon points="312,150 322,149 321,158 311,157" fill="#fde047" />
+
+                <!-- Far Right Deep Stone -->
+                <polygon points="324,126 372,126 382,136 332,136" fill="#7c8a9e" />
+                <polygon points="332,136 382,136 382,166 332,166" fill="#3f4a5c" />
+              </g>
+
+              <!-- LAYER 3: DEEP OBSIDIAN, EMERALD & CORE CRYSTAL FLOOR -->
+              <g>
+                <circle cx="200" cy="186" r="56" fill="url(#dig-crystal-glow)" />
+                <!-- Deep Floor Slabs -->
+                <polygon points="12,166 388,166 400,210 0,210" fill="#1e1b4b" />
+                <!-- Left Deep Emerald Cube -->
+                <polygon points="22,162 84,162 78,174 14,174" fill="#334155" />
+                <polygon points="14,174 78,174 78,208 14,208" fill="#1e293b" />
+                <polygon points="78,174 84,162 84,196 78,208" fill="#0f172a" />
+                <polygon points="32,182 44,178 48,190 36,194" fill="#10b981" />
+                <polygon points="44,178 48,190 40,188" fill="#6ee7b7" />
+                <polygon points="56,192 66,189 68,198 58,201" fill="#34d399" />
+
+                <!-- Center Core Obsidian & Crystal Block -->
+                <polygon points="130,170 270,170 276,184 124,184" fill="#3b0764" />
+                <polygon points="124,184 276,184 276,210 124,210" fill="#2e1065" />
+                <!-- Glowing Core Crystals protruding from bedrock -->
+                <polygon points="148,186 156,164 166,186" fill="#e879f9" />
+                <polygon points="156,164 166,186 158,186" fill="#c026d3" />
+                <polygon points="236,186 244,166 254,186" fill="#38bdf8" />
+                <polygon points="244,166 254,186 246,186" fill="#0284c7" />
+                <polygon points="184,196 198,192 204,204 188,206" fill="#f472b6" />
+                <polygon points="214,192 224,190 226,200 216,202" fill="#34d399" />
+
+                <!-- Right Deep Sapphire Cube -->
+                <polygon points="316,162 378,162 386,174 322,174" fill="#334155" />
+                <polygon points="322,174 386,174 386,208 322,208" fill="#0f172a" />
+                <polygon points="316,162 322,174 322,208 316,196" fill="#1e293b" />
+                <polygon points="338,184 352,180 354,192 340,196" fill="#38bdf8" />
+                <polygon points="362,190 372,188 374,198 364,200" fill="#7dd3fc" />
+              </g>
+
+              <!-- GLOWING LOW-POLY TREASURE CHEST ON CENTER MINE LEDGE -->
+              <g>
+                <circle cx="196" cy="146" r="38" fill="url(#dig-chest-glow)" />
+                <!-- Pedestal Stone Ledge -->
+                <polygon points="164,158 228,158 234,166 158,166" fill="#64748b" />
+                <polygon points="158,166 234,166 234,174 158,174" fill="#475569" />
+                <!-- Low-Poly Wooden Chest Base -->
+                <polygon points="174,142 216,142 216,161 174,161" fill="#92400e" />
+                <polygon points="216,142 224,137 224,156 216,161" fill="#78350f" />
+                <!-- Curved Low-Poly Chest Lid -->
+                <polygon points="174,142 179,132 212,132 216,142" fill="#b45309" />
+                <polygon points="212,132 220,128 224,137 216,142" fill="#92400e" />
+                <!-- Gleaming Golden Trim Bands & Clasp -->
+                <rect x="174" y="140" width="42" height="3.2" fill="#fbbf24" />
+                <rect x="180" y="132" width="4" height="29" fill="#f59e0b" />
+                <rect x="206" y="132" width="4" height="29" fill="#f59e0b" />
+                <rect x="191" y="139" width="8" height="9" rx="1.5" fill="#fef08a" stroke="#b45309" stroke-width="1" />
+                <!-- Treasure Sparkles -->
+                <path d="M168 126 l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" fill="#fef08a" />
+                <path d="M226 122 l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z" fill="#fde047" />
+              </g>
+
+              <!-- HERO LOW-POLY DIAMOND PICKAXE (Bottom-Right FPS Viewmodel Angle) -->
+              <g transform="translate(284, 152) rotate(-28)">
+                <!-- Soft shadow behind pickaxe -->
+                <polygon points="-4,-2 8,-2 6,54 -6,54" fill="#090d1a" opacity="0.35" transform="translate(3,3)" />
+                <!-- Faceted Wooden Shaft -->
+                <polygon points="-4,-8 4,-8 5,50 -5,50" fill="#92400e" />
+                <polygon points="0,-8 4,-8 5,50 0,50" fill="#b45309" />
+                <!-- Golden Ferrule Collar -->
+                <rect x="-6" y="-12" width="12" height="7" rx="1" fill="#fbbf24" />
+                <rect x="0" y="-12" width="6" height="7" fill="#fde047" />
+                <!-- Dual-Point Low-Poly Diamond Head -->
+                <polygon points="0,-20 -34,-8 -44,6 -24,0 0,-6" fill="#0284c7" />
+                <polygon points="0,-20 -34,-8 -24,0 0,-11" fill="#38bdf8" />
+                <polygon points="0,-20 -18,-14 -12,-9 0,-12" fill="#bae6fd" />
+                <polygon points="0,-20 34,-8 44,6 24,0 0,-6" fill="#0369a1" />
+                <polygon points="0,-20 34,-8 24,0 0,-11" fill="#7dd3fc" />
+                <polygon points="0,-20 18,-14 12,-9 0,-12" fill="#e0f2fe" />
+                <!-- Diamond Sparkle Glint -->
+                <path d="M-26,-16 l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z" fill="#ffffff" />
+              </g>
+            </svg>
+          </div>
+        </a>
+
+        <div class="card-body">
+          <div class="card-head-row">
+            <h2 class="card-title">Derin Kazı 3D</h2>
+            <div id="dig-progress-badge" class="progress-badge progress-badge-dig hidden" aria-live="polite"></div>
+          </div>
+          <p class="card-desc">
+            Birinci şahıs 3D dünyada kaz, nadir hazine sandıklarını keşfet, kazmanı ve maden alanını geliştirip çekirdeğe in!
+          </p>
+          <ul class="tag-list" aria-label="Özellikler">
+            <li class="tag tag-dig">3D FPS</li>
+            <li class="tag tag-dig">Yükseltme</li>
+            <li class="tag tag-dig">Hazine &amp; Matkap</li>
+          </ul>
+          <div class="card-footer">
+            <a class="play-btn play-btn-dig" href="./games/deep-dig/index.html">
+              <span>OYNA</span>
+              <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 10h11m-4.5-4.5L15.5 10l-4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </article>
     </main>
 
     <footer class="portal-footer">
@@ -1202,6 +1475,57 @@
             badgeEl.title = extras.length > 0
               ? `Bölüm 1: Yanan Harabe Şehir tamamlandı (${extras.join(', ')})`
               : 'Bölüm 1: Yanan Harabe Şehir tamamlandı';
+            badgeEl.classList.remove('hidden');
+          } else {
+            badgeEl.classList.add('hidden');
+          }
+        } catch (_err) {
+          badgeEl.classList.add('hidden');
+        }
+      }
+
+      updateBadge();
+      window.addEventListener('pageshow', updateBadge);
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === STORAGE_KEY) updateBadge();
+      });
+    })();
+
+    (function renderDeepDigProgress() {
+      const STORAGE_KEY = 'deep_dig_3d_v1';
+      const badgeEl = document.getElementById('dig-progress-badge');
+      if (!badgeEl) return;
+
+      function updateBadge() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            badgeEl.classList.add('hidden');
+            return;
+          }
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== 'object') {
+            badgeEl.classList.add('hidden');
+            return;
+          }
+
+          const hasDepth = typeof data.maxDepth === 'number' && Number.isFinite(data.maxDepth);
+          const hasGold = typeof data.gold === 'number' && Number.isFinite(data.gold);
+          const maxDepth = hasDepth ? Math.max(0, Math.floor(data.maxDepth)) : 0;
+          const gold = hasGold ? Math.max(0, Math.floor(data.gold)) : 0;
+          const blocksBroken = data.stats && typeof data.stats.blocksBroken === 'number'
+            ? Math.max(0, Math.floor(data.stats.blocksBroken))
+            : 0;
+          const hasUpgrade = data.upgrades && typeof data.upgrades === 'object' && (
+            (data.upgrades.pickaxe || 1) > 1 ||
+            (data.upgrades.backpack || 1) > 1 ||
+            (data.upgrades.autoMiner || 0) > 0 ||
+            (data.upgrades.expansion || 0) > 0
+          );
+
+          if (maxDepth > 0 || gold > 0 || blocksBroken > 0 || hasUpgrade) {
+            badgeEl.textContent = `⛏ Rekor ${maxDepth}m • 💰 ${gold}`;
+            badgeEl.title = `En derin rekor: ${maxDepth}m, Altın: ${gold}${blocksBroken > 0 ? ` (${blocksBroken} blok kazıldı)` : ''}`;
             badgeEl.classList.remove('hidden');
           } else {
             badgeEl.classList.add('hidden');

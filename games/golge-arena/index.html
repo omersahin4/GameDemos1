@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GÖLGE ARENA — 3 Fazlı Retro Boss Savaşı</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' shape-rendering='crispEdges'%3E%3Crect width='32' height='32' fill='%23000000'/%3E%3Crect x='2' y='2' width='28' height='28' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Cpath d='M9 9h4v2h2v2h2v-2h2V9h4v2h2v6h-2v2h-2v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2H9v-2H7v-6h2V9z' fill='%23ff2442'/%3E%3Crect x='10' y='11' width='2' height='2' fill='%23ff9eb0'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="arena-root" class="arena-root">
+    <!-- ==================== TOP HUD BAR ==================== -->
+    <header id="top-hud" class="top-hud" aria-label="Savaş Durumu">
+      <!-- TOP-LEFT: 3 RED PIXEL HEARTS + COMPACT PORTAL LINK -->
+      <div class="hud-left">
+        <div id="hearts-panel" class="hearts-panel" aria-label="Oyuncu Canı">
+          <div id="hearts-row" class="hearts-row" role="status" aria-live="polite">
+            <svg class="pixel-heart is-full" data-heart="0" viewBox="0 0 13 12" shape-rendering="crispEdges" aria-hidden="true">
+              <path class="heart-outline" d="M2 0h3v1h1v1h1V1h1V0h3v1h1v1h1v4h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7H1V6H0V2h1V1h1V0z" />
+              <path class="heart-fill" d="M2 1h3v1h1v1h1V2h1V1h3v1h1v4h-1v1h-1v1H9v1H8v1H7v1H6v-1H5V9H4V8H3V7H2V6H1V2h1V1z" />
+              <rect class="heart-shine" x="2" y="2" width="2" height="1" />
+              <rect class="heart-shine" x="2" y="3" width="1" height="1" />
+            </svg>
+            <svg class="pixel-heart is-full" data-heart="1" viewBox="0 0 13 12" shape-rendering="crispEdges" aria-hidden="true">
+              <path class="heart-outline" d="M2 0h3v1h1v1h1V1h1V0h3v1h1v1h1v4h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7H1V6H0V2h1V1h1V0z" />
+              <path class="heart-fill" d="M2 1h3v1h1v1h1V2h1V1h3v1h1v4h-1v1h-1v1H9v1H8v1H7v1H6v-1H5V9H4V8H3V7H2V6H1V2h1V1z" />
+              <rect class="heart-shine" x="2" y="2" width="2" height="1" />
+              <rect class="heart-shine" x="2" y="3" width="1" height="1" />
+            </svg>
+            <svg class="pixel-heart is-full" data-heart="2" viewBox="0 0 13 12" shape-rendering="crispEdges" aria-hidden="true">
+              <path class="heart-outline" d="M2 0h3v1h1v1h1V1h1V0h3v1h1v1h1v4h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7H1V6H0V2h1V1h1V0z" />
+              <path class="heart-fill" d="M2 1h3v1h1v1h1V2h1V1h3v1h1v4h-1v1h-1v1H9v1H8v1H7v1H6v-1H5V9H4V8H3V7H2V6H1V2h1V1z" />
+              <rect class="heart-shine" x="2" y="2" width="2" height="1" />
+              <rect class="heart-shine" x="2" y="3" width="1" height="1" />
+            </svg>
+          </div>
+          <div class="hearts-meta">
+            <span class="hearts-label">CAN</span>
+            <span id="hearts-count" class="hearts-count">3/3</span>
+          </div>
+        </div>
+
+        <a class="portal-back-btn" href="../../index.html" aria-label="Oyun Merkezine Dön">← Oyun Merkezi</a>
+      </div>
+
+      <!-- TOP-CENTER: BOSS NAME + PHASE PILL + RETRO HP BAR / ENDLESS TIMER -->
+      <div class="hud-center">
+        <div class="boss-title-row">
+          <span id="boss-name" class="boss-name">GÖLGE HÜKÜMDAR</span>
+          <span id="phase-pill" class="phase-pill phase-1">FAZ 1 / 3</span>
+        </div>
+
+        <div id="boss-hp-wrap" class="boss-hp-wrap">
+          <div id="boss-hp-track" class="boss-hp-track" role="progressbar" aria-label="Boss Canı" aria-valuemin="0" aria-valuemax="120" aria-valuenow="120">
+            <div id="boss-hp-trail" class="boss-hp-trail" style="width: 100%"></div>
+            <div id="boss-hp-fill" class="boss-hp-fill" style="width: 100%"></div>
+          </div>
+          <span id="boss-hp-text" class="boss-hp-text">120 / 120</span>
+        </div>
+
+        <div id="endless-timer-wrap" class="endless-timer-wrap hidden">
+          <span class="endless-label">SÜRE</span>
+          <span id="endless-time-val" class="endless-time-val">00:00.0</span>
+          <span id="endless-tempo-val" class="endless-tempo-pill">HIZ 1.0x</span>
+        </div>
+      </div>
+
+      <!-- TOP-RIGHT: SCORE + GRAZE COMBO + BEST + AUDIO TOGGLE -->
+      <div class="hud-right">
+        <div class="stat-chip stat-score">
+          <span class="stat-k">SKOR</span>
+          <span id="hud-score" class="stat-v">0</span>
+        </div>
+
+        <div id="graze-pill" class="stat-chip stat-graze">
+          <span id="hud-graze-text" class="stat-v">⚡ GRAZE x0</span>
+        </div>
+
+        <div class="stat-chip stat-best">
+          <span class="stat-k">REKOR</span>
+          <span id="hud-best" class="stat-v">0</span>
+        </div>
+
+        <button id="mute-btn" class="retro-icon-btn" type="button" title="Ses / Müzik Aç/Kapat (M)" aria-pressed="false" aria-label="Ses Açık">
+          <span id="mute-icon" aria-hidden="true">🔊</span>
+          <span class="mute-key">M</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== ARENA STAGE CANVAS ==================== -->
+    <main id="stage-wrap" class="stage-wrap">
+      <canvas id="game-canvas" aria-label="Gölge Arena savaş alanı"></canvas>
+    </main>
+
+    <!-- ==================== BOTTOM ACTION BAR ==================== -->
+    <footer id="bottom-bar" class="bottom-bar">
+      <div class="action-row">
+        <button id="strike-panel" class="action-box strike-box" type="button" title="Karşı Saldırı Barı (Dolunca Space veya Tıkla)">
+          <div class="action-box-top">
+            <span id="strike-label" class="action-title">⚔ [SALDIRI]</span>
+            <span id="strike-pct" class="action-status">0%</span>
+          </div>
+          <div class="retro-bar-track strike-track" aria-hidden="true">
+            <div id="strike-fill" class="retro-bar-fill strike-fill" style="width: 0%"></div>
+          </div>
+        </button>
+
+        <div id="roll-panel" class="action-box roll-box is-ready" aria-live="polite">
+          <div class="action-box-top">
+            <span class="action-title">↻ TAKLA</span>
+            <span id="roll-status" class="action-status">HAZIR [SPACE]</span>
+          </div>
+          <div class="retro-bar-track roll-track" aria-hidden="true">
+            <div id="roll-fill" class="retro-bar-fill roll-fill" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-legend">
+        WASD / Oklar: Kaç • Space / Shift: Takla At • Mermilere Yakın Geç = Graze!
+      </div>
+    </footer>
+
+    <!-- ==================== TITLE OVERLAY ==================== -->
+    <section id="overlay-title" class="overlay overlay-title" role="dialog" aria-modal="true" aria-labelledby="title-heading">
+      <div class="retro-dialog title-dialog">
+        <div class="dialog-eyebrow">* OYUN 05 // RETRO BOSS ARENA</div>
+
+        <div class="title-emblem" aria-hidden="true">
+          <svg class="emblem-svg" viewBox="0 0 120 44" shape-rendering="crispEdges">
+            <!-- Mini pixel crown & boss eyes -->
+            <rect x="44" y="4" width="6" height="6" fill="#ffd60a" />
+            <rect x="57" y="2" width="6" height="8" fill="#ffd60a" />
+            <rect x="70" y="4" width="6" height="6" fill="#ffd60a" />
+            <rect x="44" y="10" width="32" height="4" fill="#ffffff" />
+            <rect x="40" y="14" width="40" height="22" fill="#0d0d12" stroke="#ffffff" stroke-width="2" />
+            <rect x="47" y="20" width="8" height="6" fill="#ff2442" />
+            <rect x="65" y="20" width="8" height="6" fill="#ff2442" />
+            <rect x="49" y="22" width="3" height="2" fill="#ffffff" />
+            <rect x="67" y="22" width="3" height="2" fill="#ffffff" />
+            <rect x="50" y="30" width="20" height="3" fill="#ffffff" />
+            <!-- Left & Right crimson laser accents -->
+            <rect x="8" y="21" width="24" height="3" fill="#ff2442" />
+            <rect x="88" y="21" width="24" height="3" fill="#ff2442" />
+          </svg>
+        </div>
+
+        <h1 id="title-heading" class="retro-title">GÖLGE ARENA</h1>
+        <p class="retro-subtitle">
+          Gölge Hükümdar'ın saldırılarından <strong>takla atarak</strong> sıyrıl, mermilere yakın geçip
+          <strong>[SALDIRI]</strong> barını doldur ve karşı darbeni indir!
+        </p>
+
+        <div class="phase-chips" aria-label="Boss Fazları">
+          <div class="phase-chip chip-p1"><span class="chip-dot"></span>Faz 1: Lazer &amp; Mermi</div>
+          <div class="phase-chip chip-p2"><span class="chip-dot"></span>Faz 2: Hareketli Engeller</div>
+          <div class="phase-chip chip-p3"><span class="chip-dot"></span>Faz 3: Boss Yumrukları &amp; Kaos</div>
+        </div>
+
+        <div id="title-record-bar" class="title-record-bar hidden" aria-live="polite"></div>
+
+        <div class="overlay-actions">
+          <button id="btn-start-boss" class="retro-btn btn-primary" type="button">⚔ BOSS SAVAŞI (3 FAZ)</button>
+          <button id="btn-start-endless" class="retro-btn btn-endless" type="button">∞ SONSUZ MOD</button>
+        </div>
+
+        <div class="dialog-foot-row">
+          <span class="dialog-hint">WASD / Oklar: Kaç • Space / Shift: Takla &amp; Vuruş • M: Ses</span>
+          <a class="dialog-back-link" href="../../index.html">← Oyun Merkezi</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VICTORY OVERLAY ==================== -->
+    <section id="overlay-victory" class="overlay overlay-victory hidden" role="dialog" aria-modal="true" aria-labelledby="victory-heading">
+      <div class="retro-dialog victory-dialog">
+        <div class="dialog-eyebrow eyebrow-gold">* KARARLILIĞIN KAZANDI!</div>
+        <h2 id="victory-heading" class="retro-title victory-title">ZAFER! GÖLGE YENİLDİ!</h2>
+        <div id="vic-record-badge" class="new-record-badge hidden">★ YENİ REKOR! ★</div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-box-label">TOPLAM SKOR</span>
+            <span id="vic-score" class="stat-box-value val-gold">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-label">GEÇEN SÜRE</span>
+            <span id="vic-time" class="stat-box-value">00:00.0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-label">TOPLAM GRAZE</span>
+            <span id="vic-graze" class="stat-box-value val-cyan">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-label">MAKS KOMBO</span>
+            <span id="vic-combo" class="stat-box-value val-gold">x0</span>
+          </div>
+        </div>
+
+        <div class="overlay-actions actions-3">
+          <button id="btn-vic-endless" class="retro-btn btn-endless" type="button">∞ SONSUZ MOD</button>
+          <button id="btn-vic-retry" class="retro-btn btn-primary" type="button">TEKRAR OYNA (R)</button>
+          <a class="retro-btn btn-ghost" href="../../index.html">OYUN MERKEZİ</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAME OVER OVERLAY ==================== -->
+    <section id="overlay-gameover" class="overlay overlay-gameover hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-heading">
+      <div class="retro-dialog gameover-dialog">
+        <div class="broken-heart-wrap" aria-hidden="true">
+          <svg class="broken-heart-svg" viewBox="0 0 18 14" shape-rendering="crispEdges">
+            <!-- Left cracked half -->
+            <path fill="#ff2442" d="M2 1h3v1h1v1h1v3H6v1h1v2H6v1H5V9H4V8H3V7H2V6H1V2h1V1z" />
+            <!-- Right cracked half shifted -->
+            <path fill="#ff2442" d="M11 1h3v1h1v4h-1v1h-1v1h-1v1h-1v1h-1V8h1V6h-1V4h1V2h1V1z" />
+            <rect x="8" y="3" width="1" height="2" fill="#ffffff" />
+            <rect x="9" y="6" width="1" height="2" fill="#ffffff" />
+          </svg>
+        </div>
+
+        <h2 id="gameover-heading" class="retro-title gameover-title">YENİLDİN</h2>
+        <p class="retro-subtitle gameover-quote">* Kararlılığını koru... Gölge'ye tekrar meydan oku!</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-box-label">ULAŞILAN FAZ</span>
+            <span id="go-phase" class="stat-box-value val-crimson">FAZ 1 / 3</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-label">SKOR</span>
+            <span id="go-score" class="stat-box-value val-gold">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-label">HAYATTA KALMA</span>
+            <span id="go-time" class="stat-box-value">00:00.0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-label">GRAZE SAYISI</span>
+            <span id="go-graze" class="stat-box-value val-cyan">0</span>
+          </div>
+        </div>
+
+        <div class="overlay-actions">
+          <button id="btn-go-retry" class="retro-btn btn-danger" type="button">TEKRAR DENE (R)</button>
+          <a class="retro-btn btn-ghost" href="../../index.html">OYUN MERKEZİ</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

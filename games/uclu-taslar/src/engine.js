@@ -2,8 +2,14 @@ import { LEVELS, TILE_TYPES, getLevelById } from './levels.js';
 
 export const TRAY_CAPACITY = 7;
 export const STORAGE_KEY = 'uclu_taslar_progress_v1';
+export const GOLDEN_BONUS_POINTS = 350;
 
 const OVERLAP_THRESHOLD = 0.85;
+const SIDE_Y_THRESHOLD = 0.85;
+const SIDE_X_MIN = 0.55;
+const SIDE_X_MAX = 1.25;
+const MIN_UNFROZEN_OPEN_TILES = 6;
+
 const INITIAL_HINTS = 3;
 const INITIAL_UNDOS = 3;
 const INITIAL_SHUFFLES = 3;
@@ -18,7 +24,10 @@ function shuffleInPlace(arr) {
   return arr;
 }
 
-function isBlockedBy(lower, upper) {
+/**
+ * Top-blocking check: is `lower` covered from above by `upper`?
+ */
+function isTopBlockedBy(lower, upper) {
   return (
     upper.layer > lower.layer &&
     Math.abs(lower.x - upper.x) < OVERLAP_THRESHOLD &&
@@ -26,51 +35,108 @@ function isBlockedBy(lower, upper) {
   );
 }
 
-function recomputeBlocked(tiles) {
+/**
+ * Returns true if any other remaining tile covers `tile` from a higher layer.
+ */
+function isTopCovered(tile, boardTiles) {
+  for (const other of boardTiles) {
+    if (other.id !== tile.id && isTopBlockedBy(tile, other)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Classic Mahjong blocking check:
+ *  a) Top-covered ('top'): any other board tile on a higher layer overlaps within 0.85 in both x and y.
+ *  b) Middle/Side-locked ('middle'): on the same layer (|dy| < 0.85), BOTH a left neighbor
+ *     (dx in [-1.25, -0.55]) AND a right neighbor (dx in [0.55, 1.25]) are present.
+ * Returns null if open, otherwise 'top' or 'middle'.
+ */
+export function getBlockedReason(tile, boardTiles) {
+  let hasLeft = false;
+  let hasRight = false;
+
+  for (const other of boardTiles) {
+    if (other.id === tile.id) continue;
+
+    if (isTopBlockedBy(tile, other)) {
+      return 'top';
+    }
+
+    if (other.layer === tile.layer && Math.abs(other.y - tile.y) < SIDE_Y_THRESHOLD) {
+      const dx = other.x - tile.x;
+      if (dx >= -SIDE_X_MAX && dx <= -SIDE_X_MIN) {
+        hasLeft = true;
+      } else if (dx >= SIDE_X_MIN && dx <= SIDE_X_MAX) {
+        hasRight = true;
+      }
+    }
+  }
+
+  if (hasLeft && hasRight) {
+    return 'middle';
+  }
+  return null;
+}
+
+/**
+ * Recomputes `blocked` and `blockedReason` for all tiles.
+ * When `revealFaceDown` is true, any board tile that is now unblocked (`!blocked`)
+ * and `faceDown` immediately flips face-up (`faceDown = false`) and its ID is returned.
+ */
+function recomputeBlocked(tiles, { revealFaceDown = true } = {}) {
   const boardTiles = tiles.filter((t) => t.state === 'board');
+  const flippedIds = [];
+
   for (const tile of tiles) {
     if (tile.state !== 'board') {
       tile.blocked = false;
+      tile.blockedReason = null;
       continue;
     }
-    let blocked = false;
-    for (const other of boardTiles) {
-      if (other.id !== tile.id && isBlockedBy(tile, other)) {
-        blocked = true;
-        break;
-      }
+
+    const reason = getBlockedReason(tile, boardTiles);
+    tile.blockedReason = reason;
+    tile.blocked = reason !== null;
+
+    if (revealFaceDown && !tile.blocked && tile.faceDown) {
+      tile.faceDown = false;
+      flippedIds.push(tile.id);
     }
-    tile.blocked = blocked;
   }
+
+  return flippedIds;
 }
 
 function countUnblockedIfPicked(tile, boardTiles) {
+  const remaining = boardTiles.filter((t) => t.id !== tile.id);
   let newlyFreed = 0;
-  for (const lower of boardTiles) {
-    if (lower.id === tile.id || !isBlockedBy(lower, tile)) continue;
-    let blockedByAnother = false;
-    for (const other of boardTiles) {
-      if (other.id !== tile.id && other.id !== lower.id && isBlockedBy(lower, other)) {
-        blockedByAnother = true;
-        break;
-      }
+  for (const other of remaining) {
+    if (!other.blocked) continue;
+    if (getBlockedReason(other, remaining) === null) {
+      newlyFreed++;
     }
-    if (!blockedByAnother) newlyFreed++;
   }
   return newlyFreed;
 }
 
 /**
- * Generates a 100% guaranteed-solvable tile type assignment using a
- * forward-peel virtual-tray simulation:
- * Every triplet is peeled strictly from currently-open slots while keeping
- * virtual tray occupancy <= 5 (well below TRAY_CAPACITY = 7), guaranteeing
- * a valid solution path AND welcoming opening triplets.
+ * Generates a 100% guaranteed-solvable tile type assignment under the EXACT
+ * Mahjong Top + Left/Right side-blocking rule using a forward-peel virtual-tray
+ * simulation (virtual tray occupancy <= 5, strictly below TRAY_CAPACITY = 7).
+ *
+ * Returns `{ assignedTypes, openingSlotIndices, tripletSlotGroups }`.
  */
-function dealGuaranteedSolvableTypes(layout, symbolCount, difficulty) {
+function dealGuaranteedSolvableTypes(level) {
+  const layout = level.layout;
   const total = layout.length;
   const totalTriplets = Math.floor(total / 3);
-  const clampedSymbols = Math.max(1, Math.min(symbolCount, TILE_TYPES.length, totalTriplets));
+  const clampedSymbols = Math.max(
+    1,
+    Math.min(level.symbolCount, TILE_TYPES.length, totalTriplets)
+  );
 
   // Build balanced list of triplet symbol IDs (each symbol appears evenly)
   const tripletTypes = [];
@@ -90,6 +156,7 @@ function dealGuaranteedSolvableTypes(layout, symbolCount, difficulty) {
   shuffleInPlace(tripletTypes);
 
   const remaining = layout.map((slot, index) => ({
+    id: index + 1,
     index,
     x: slot.x,
     y: slot.y,
@@ -97,27 +164,29 @@ function dealGuaranteedSolvableTypes(layout, symbolCount, difficulty) {
   }));
 
   const assignedTypes = new Array(total).fill(0);
+  const openingSlotIndices = [];
+  const tripletSlotGroups = []; // [{ type, indices: [i1, i2, i3] }]
 
   function getOpenSlots() {
     const open = [];
     for (const a of remaining) {
-      let blocked = false;
-      for (const b of remaining) {
-        if (b.index !== a.index && isBlockedBy(a, b)) {
-          blocked = true;
-          break;
-        }
+      if (getBlockedReason(a, remaining) === null) {
+        open.push(a);
       }
-      if (!blocked) open.push(a);
     }
     return open;
   }
 
+  function removeSlot(slot) {
+    const remIdx = remaining.findIndex((item) => item.index === slot.index);
+    if (remIdx !== -1) remaining.splice(remIdx, 1);
+    return slot;
+  }
+
   function pickAndRemoveSlot(openSlots, preferHighLayer = true) {
-    // Weight higher layers slightly so pyramids peel naturally from top down
     let chosenIdx = 0;
     if (preferHighLayer && openSlots.length > 1) {
-      const weights = openSlots.map((s) => 1 + s.layer * 0.85);
+      const weights = openSlots.map((s) => 1 + s.layer * 0.9);
       const totalWeight = weights.reduce((acc, w) => acc + w, 0);
       let r = Math.random() * totalWeight;
       for (let i = 0; i < openSlots.length; i++) {
@@ -130,36 +199,72 @@ function dealGuaranteedSolvableTypes(layout, symbolCount, difficulty) {
     } else {
       chosenIdx = Math.floor(Math.random() * openSlots.length);
     }
-    const chosen = openSlots[chosenIdx];
-    const remIdx = remaining.findIndex((item) => item.index === chosen.index);
-    if (remIdx !== -1) remaining.splice(remIdx, 1);
-    return chosen;
+    return removeSlot(openSlots[chosenIdx]);
   }
 
-  // Opening guarantee: peel 1 clean triplet on Kolay/Orta right from the top
-  // so players always see an encouraging, immediately clearable match!
-  const openingCleanTriplets = difficulty === 'Kolay' ? 2 : 1;
   let nextTripletPtr = 0;
 
-  for (let k = 0; k < openingCleanTriplets && nextTripletPtr < tripletTypes.length; k++) {
+  // Special grand finale touch: peel the 3 Crown Peak tiles (highest layer) as the
+  // opening golden crown triplet (preferring Star or Heart symbol if present!).
+  if (level.goldenOnCrownPeak) {
+    const maxLayer = remaining.reduce((m, s) => Math.max(m, s.layer), 0);
+    const peakSlots = remaining.filter((s) => s.layer === maxLayer);
+    if (peakSlots.length === 3) {
+      // Prefer Heart (11) or Star (7) for the Anne Tacı golden crown triplet
+      const preferredIdx = tripletTypes.findIndex((t) => t === 11 || t === 7);
+      if (preferredIdx > 0) {
+        const tmp = tripletTypes[0];
+        tripletTypes[0] = tripletTypes[preferredIdx];
+        tripletTypes[preferredIdx] = tmp;
+      }
+      const sym = tripletTypes[nextTripletPtr++];
+      const groupIndices = [];
+      for (const peak of peakSlots) {
+        // Ensure peak is open (it always is on maxLayer if <= 2 neighbors)
+        removeSlot(peak);
+        assignedTypes[peak.index] = sym;
+        openingSlotIndices.push(peak.index);
+        groupIndices.push(peak.index);
+      }
+      tripletSlotGroups.push({ type: sym, indices: groupIndices });
+    }
+  }
+
+  // Opening guarantee: peel clean triplet(s) right from initially open Mahjong slots
+  // so players always have welcoming, immediately clearable opening move(s).
+  const openingCleanTriplets = level.difficulty === 'Kolay' ? 2 : 1;
+  const alreadyPeeledOpening = tripletSlotGroups.length;
+
+  for (
+    let k = alreadyPeeledOpening;
+    k < openingCleanTriplets && nextTripletPtr < tripletTypes.length;
+    k++
+  ) {
     const sym = tripletTypes[nextTripletPtr++];
+    const groupIndices = [];
     for (let m = 0; m < 3 && remaining.length > 0; m++) {
       const openSlots = getOpenSlots();
       const slot = pickAndRemoveSlot(openSlots, true);
       assignedTypes[slot.index] = sym;
+      if (openingSlotIndices.length < 3) {
+        openingSlotIndices.push(slot.index);
+      }
+      groupIndices.push(slot.index);
     }
+    tripletSlotGroups.push({ type: sym, indices: groupIndices });
   }
 
   // Interleaved virtual-tray peel for remaining triplets (max virtual tray occupancy <= 5)
-  const maxActiveGroups = difficulty === 'Kolay' ? 2 : 3;
-  const maxVirtualTray = difficulty === 'Kolay' ? 4 : 5;
-  const activeGroups = []; // [{ type, placed }]
+  const isEasy = level.difficulty === 'Kolay';
+  const maxActiveGroups = isEasy ? 2 : 3;
+  const maxVirtualTray = isEasy ? 4 : 5;
+  const activeGroups = []; // [{ type, indices }]
 
   while (remaining.length > 0) {
     const openSlots = getOpenSlots();
     const slot = pickAndRemoveSlot(openSlots, true);
 
-    const virtualTrayCount = activeGroups.reduce((sum, g) => sum + g.placed, 0);
+    const virtualTrayCount = activeGroups.reduce((sum, g) => sum + g.indices.length, 0);
     const canOpenNew =
       nextTripletPtr < tripletTypes.length &&
       activeGroups.length < maxActiveGroups &&
@@ -168,14 +273,13 @@ function dealGuaranteedSolvableTypes(layout, symbolCount, difficulty) {
     let chosenGroup = null;
 
     if (activeGroups.length === 0) {
-      chosenGroup = { type: tripletTypes[nextTripletPtr++], placed: 0 };
+      chosenGroup = { type: tripletTypes[nextTripletPtr++], indices: [] };
       activeGroups.push(chosenGroup);
     } else if (canOpenNew && Math.random() < 0.45) {
-      chosenGroup = { type: tripletTypes[nextTripletPtr++], placed: 0 };
+      chosenGroup = { type: tripletTypes[nextTripletPtr++], indices: [] };
       activeGroups.push(chosenGroup);
     } else {
-      // Pick one of the active groups; if tray is near limit, favor completing a pair (placed === 2)
-      const pairs = activeGroups.filter((g) => g.placed === 2);
+      const pairs = activeGroups.filter((g) => g.indices.length === 2);
       if (virtualTrayCount >= maxVirtualTray && pairs.length > 0) {
         chosenGroup = pairs[Math.floor(Math.random() * pairs.length)];
       } else {
@@ -184,19 +288,274 @@ function dealGuaranteedSolvableTypes(layout, symbolCount, difficulty) {
     }
 
     assignedTypes[slot.index] = chosenGroup.type;
-    chosenGroup.placed += 1;
+    chosenGroup.indices.push(slot.index);
 
-    if (chosenGroup.placed >= 3) {
+    if (chosenGroup.indices.length >= 3) {
+      tripletSlotGroups.push({ type: chosenGroup.type, indices: chosenGroup.indices });
       const idx = activeGroups.indexOf(chosenGroup);
       if (idx !== -1) activeGroups.splice(idx, 1);
     }
   }
 
-  return assignedTypes;
+  return { assignedTypes, openingSlotIndices, tripletSlotGroups };
+}
+
+/**
+ * Marks 3 tiles of 1 symbol with `golden = true` (Level 3+).
+ * Prefers a symbol that appears exactly 3 times (impossible to split) and has
+ * initially visible open tiles, or uses the top Crown Peak triplet on Level 25.
+ */
+function assignGoldenTriplet(tiles, level, tripletSlotGroups) {
+  if (level.hasGolden === false) return;
+
+  if (level.goldenOnCrownPeak) {
+    const maxLayer = tiles.reduce((m, t) => Math.max(m, t.layer), 0);
+    const peakTiles = tiles.filter((t) => t.layer === maxLayer);
+    if (
+      peakTiles.length === 3 &&
+      peakTiles.every((t) => t.type === peakTiles[0].type)
+    ) {
+      for (const t of peakTiles) t.golden = true;
+      return;
+    }
+  }
+
+  // Group tiles by symbol type
+  const byType = new Map();
+  for (const t of tiles) {
+    if (!byType.has(t.type)) byType.set(t.type, []);
+    byType.get(t.type).push(t);
+  }
+
+  // Score each candidate triplet group:
+  //  - Strongly prefer symbols with total count === 3 (so all tiles of that symbol are golden!)
+  //  - Strongly prefer groups that have >= 1 initially open (!blocked) tile so players see gold immediately!
+  let bestThree = null;
+  let bestScore = -1;
+
+  for (const grp of tripletSlotGroups) {
+    if (grp.indices.length !== 3) continue;
+    const trio = grp.indices.map((i) => tiles[i]);
+    if (!trio.every((t) => t && t.type === trio[0].type)) continue;
+
+    const totalOfType = byType.get(trio[0].type)?.length || 3;
+    const openCount = trio.filter((t) => !t.blocked).length;
+    const avgLayer = (trio[0].layer + trio[1].layer + trio[2].layer) / 3;
+
+    const exactTripletBonus = totalOfType === 3 ? 60 : Math.max(0, 30 - totalOfType * 2);
+    const visibilityBonus =
+      openCount >= 3 ? 140 : openCount === 2 ? 120 : openCount === 1 ? 85 : 0;
+    const score = exactTripletBonus + visibilityBonus + avgLayer * 4 + Math.random() * 2;
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestThree = trio;
+    }
+  }
+
+  // Fallback: pick any symbol with >= 3 tiles
+  if (!bestThree) {
+    for (const list of byType.values()) {
+      if (list.length >= 3) {
+        const sorted = [...list].sort(
+          (a, b) => Number(a.blocked) - Number(b.blocked) || b.layer - a.layer
+        );
+        bestThree = sorted.slice(0, 3);
+        break;
+      }
+    }
+  }
+
+  if (bestThree) {
+    for (const t of bestThree) {
+      t.golden = true;
+    }
+  }
+}
+
+/**
+ * Assigns Transparent Frozen Ice tiles (`iceHits: 1 | 2`) for Level 5+.
+ * Guarantees:
+ *  - Never leaves fewer than `MIN_UNFROZEN_OPEN_TILES` (6) unfrozen open tiles at start.
+ *  - Keeps the opening clean triplet unfrozen so a first match is always reachable.
+ *  - Places a visible subset on open tiles (with double-layer ice from Level 13+)
+ *    and remaining ice on upper/lower top-covered layers (avoiding middle-locked tiles
+ *    so Mahjong middle-locking stays crisp and unmistakable).
+ */
+function assignFrozenTiles(tiles, level, openingSlotIndices) {
+  const targetIce = Math.max(0, Number(level.iceCount) || 0);
+  if (targetIce <= 0) return;
+
+  const targetDouble = Math.min(
+    Math.max(0, Number(level.doubleIceCount) || 0),
+    targetIce
+  );
+
+  const openingProtected = new Set(openingSlotIndices.map((idx) => idx + 1));
+  const openTiles = tiles.filter((t) => !t.blocked);
+  const maxOpenToFreeze = Math.max(0, openTiles.length - MIN_UNFROZEN_OPEN_TILES);
+
+  const openCandidates = shuffleInPlace(
+    openTiles.filter((t) => !t.golden && !openingProtected.has(t.id))
+  );
+
+  // Put ~40-50% of ice (at least 2 when room allows) on initially-open tiles so transparent
+  // frozen tiles are immediately interactive & visible right from move 1!
+  const desiredOpenIce = Math.min(
+    maxOpenToFreeze,
+    openCandidates.length,
+    Math.min(targetIce, Math.max(2, Math.ceil(targetIce * 0.42)))
+  );
+
+  const chosenOpen = openCandidates.slice(0, desiredOpenIce);
+  const chosenAll = [...chosenOpen];
+  const chosenSet = new Set(chosenAll.map((t) => t.id));
+
+  // Fill remaining ice quota primarily from top-covered tiles (preferring higher layers
+  // so they emerge and crack progressively during the level)
+  let remainingNeeded = targetIce - chosenAll.length;
+  if (remainingNeeded > 0) {
+    const topBlockedPool = tiles.filter(
+      (t) =>
+        t.blocked &&
+        t.blockedReason === 'top' &&
+        !t.golden &&
+        !chosenSet.has(t.id)
+    );
+    // Shuffle within same layer, prefer higher layers slightly
+    shuffleInPlace(topBlockedPool);
+    topBlockedPool.sort((a, b) => b.layer - a.layer);
+
+    for (const t of topBlockedPool) {
+      if (remainingNeeded <= 0) break;
+      chosenAll.push(t);
+      chosenSet.add(t.id);
+      remainingNeeded--;
+    }
+  }
+
+  // Fallback pool if a layout has fewer top-covered tiles than remainingNeeded
+  if (remainingNeeded > 0) {
+    const fallbackPool = shuffleInPlace(
+      tiles.filter(
+        (t) =>
+          t.blocked &&
+          !t.golden &&
+          !chosenSet.has(t.id)
+      )
+    );
+    for (const t of fallbackPool) {
+      if (remainingNeeded <= 0) break;
+      chosenAll.push(t);
+      chosenSet.add(t.id);
+      remainingNeeded--;
+    }
+  }
+
+  // Assign iceHits = 2 (double-layer ice) first, putting at least 1–2 on open frozen tiles
+  // when available so players immediately see `❄2` frosted tiles from Level 13+!
+  let doublesLeft = targetDouble;
+  const openDoubleQuota = Math.min(
+    doublesLeft,
+    chosenOpen.length,
+    Math.max(1, Math.ceil(targetDouble * 0.5))
+  );
+
+  for (let i = 0; i < chosenOpen.length; i++) {
+    if (i < openDoubleQuota && doublesLeft > 0) {
+      chosenOpen[i].iceHits = 2;
+      doublesLeft--;
+    } else {
+      chosenOpen[i].iceHits = 1;
+    }
+  }
+
+  const chosenBlocked = chosenAll.slice(chosenOpen.length);
+  for (const t of chosenBlocked) {
+    if (doublesLeft > 0) {
+      t.iceHits = 2;
+      doublesLeft--;
+    } else {
+      t.iceHits = 1;
+    }
+  }
+}
+
+/**
+ * Marks a progressive percentage (`level.faceDownRatio`) of initially blocked,
+ * non-frozen tiles as `faceDown = true`, preferring lower layers (`layer < maxLayer`)
+ * and middle-locked tiles.
+ */
+function assignFaceDownTiles(tiles, level) {
+  const ratio = Math.max(0, Math.min(0.85, Number(level.faceDownRatio) || 0));
+  if (ratio <= 0) return;
+
+  const maxLayer = tiles.reduce((m, t) => Math.max(m, t.layer), 0);
+
+  // Eligible: strictly blocked, NOT frozen (transparent ice always reveals its symbol!),
+  // and prefer non-golden tiles so golden tiles gleam visibly.
+  const eligible = tiles.filter(
+    (t) => t.state === 'board' && t.blocked && t.iceHits === 0 && !t.golden
+  );
+  if (eligible.length === 0) return;
+
+  const targetCount = Math.max(1, Math.min(eligible.length, Math.round(eligible.length * ratio)));
+
+  const middleTiles = shuffleInPlace(eligible.filter((t) => t.blockedReason === 'middle'));
+  const lowerLayerTiles = shuffleInPlace(
+    eligible.filter((t) => t.blockedReason !== 'middle' && t.layer < maxLayer)
+  );
+  const otherBlocked = shuffleInPlace(
+    eligible.filter((t) => t.blockedReason !== 'middle' && t.layer >= maxLayer)
+  );
+
+  // Prioritize a visible mix of middle-locked tiles + lower-layer hidden tiles:
+  // take up to half of middle-locked tiles (at least 1 when available) so players immediately
+  // spot `?` mystery tiles AND also see some face-up middle-locked tiles, then fill from lower layers!
+  const chosen = [];
+  const chosenSet = new Set();
+
+  const middleQuota =
+    middleTiles.length > 0
+      ? Math.min(middleTiles.length, Math.max(1, Math.ceil(middleTiles.length * 0.5)), targetCount)
+      : 0;
+
+  for (let i = 0; i < middleQuota; i++) {
+    chosen.push(middleTiles[i]);
+    chosenSet.add(middleTiles[i].id);
+  }
+
+  for (const t of lowerLayerTiles) {
+    if (chosen.length >= targetCount) break;
+    if (!chosenSet.has(t.id)) {
+      chosen.push(t);
+      chosenSet.add(t.id);
+    }
+  }
+
+  for (const t of middleTiles.slice(middleQuota)) {
+    if (chosen.length >= targetCount) break;
+    if (!chosenSet.has(t.id)) {
+      chosen.push(t);
+      chosenSet.add(t.id);
+    }
+  }
+
+  for (const t of otherBlocked) {
+    if (chosen.length >= targetCount) break;
+    if (!chosenSet.has(t.id)) {
+      chosen.push(t);
+      chosenSet.add(t.id);
+    }
+  }
+
+  for (const t of chosen) {
+    t.faceDown = true;
+  }
 }
 
 function defaultProgress() {
-  return { unlockedLevel: 1, levels: {} };
+  return { unlockedLevel: 1, levels: {}, medalEarned: false };
 }
 
 function cloneProgress(prog) {
@@ -207,6 +566,7 @@ function cloneProgress(prog) {
   return {
     unlockedLevel: Math.max(1, Math.min(LEVELS.length, Number(prog.unlockedLevel) || 1)),
     levels: levelsCopy,
+    medalEarned: Boolean(prog.medalEarned),
   };
 }
 
@@ -248,6 +608,9 @@ export function createGameEngine() {
   let hintsLeft = INITIAL_HINTS;
   let undosLeft = INITIAL_UNDOS;
   let shufflesLeft = INITIAL_SHUFFLES;
+  let hintsUsed = 0;
+  let undosUsed = 0;
+  let shufflesUsed = 0;
   let hintTileId = null;
   let stars = 0;
 
@@ -268,15 +631,27 @@ export function createGameEngine() {
     };
     const nextUnlocked = Math.min(LEVELS.length, Math.max(prog.unlockedLevel, levelId + 1));
     prog.unlockedLevel = nextUnlocked;
+
+    const isFinalLevel = levelId >= LEVELS.length;
+    const prevMedal = Boolean(prog.medalEarned);
+    let justEarnedMedal = false;
+    if (isFinalLevel) {
+      prog.medalEarned = true;
+      justEarnedMedal = !prevMedal;
+    }
+
     memoryProgress = prog;
     safeWriteStorage(prog);
+
+    return {
+      progress: cloneProgress(prog),
+      isFinalLevel,
+      justEarnedMedal,
+    };
   }
 
   function calculateStars() {
-    const powerUpsUsed =
-      (INITIAL_HINTS - hintsLeft) +
-      (INITIAL_UNDOS - undosLeft) +
-      (INITIAL_SHUFFLES - shufflesLeft);
+    const powerUpsUsed = hintsUsed + undosUsed + shufflesUsed;
     if (powerUpsUsed <= 1) return 3;
     if (powerUpsUsed <= 3) return 2;
     return 1;
@@ -296,6 +671,7 @@ export function createGameEngine() {
       levelName: currentLevel.name,
       difficulty: currentLevel.difficulty,
       totalLevels: LEVELS.length,
+      isFinalLevel: currentLevel.id === LEVELS.length,
       status,
       tiles: tiles.map((t) => ({ ...t })),
       tray: [...tray],
@@ -316,17 +692,14 @@ export function createGameEngine() {
 
   function getOpenTiles() {
     return tiles
-      .filter((t) => t.state === 'board' && !t.blocked)
+      .filter((t) => t.state === 'board' && !t.blocked && t.iceHits === 0)
       .map((t) => ({ ...t }));
   }
 
   function loadLevel(levelId = 1) {
     currentLevel = getLevelById(levelId);
-    const assignedTypes = dealGuaranteedSolvableTypes(
-      currentLevel.layout,
-      currentLevel.symbolCount,
-      currentLevel.difficulty
-    );
+    const { assignedTypes, openingSlotIndices, tripletSlotGroups } =
+      dealGuaranteedSolvableTypes(currentLevel);
 
     tiles = currentLevel.layout.map((slot, idx) => ({
       id: idx + 1,
@@ -335,6 +708,10 @@ export function createGameEngine() {
       y: slot.y,
       layer: slot.layer,
       blocked: false,
+      blockedReason: null,
+      faceDown: false,
+      iceHits: 0,
+      golden: false,
       state: 'board',
     }));
 
@@ -343,7 +720,17 @@ export function createGameEngine() {
       tileById.set(t.id, t);
     }
 
-    recomputeBlocked(tiles);
+    // 1. Compute initial Mahjong Top + Left/Right blocked status
+    recomputeBlocked(tiles, { revealFaceDown: false });
+
+    // 2. Assign Golden Bonus Triplet (Level 3+)
+    assignGoldenTriplet(tiles, currentLevel, tripletSlotGroups);
+
+    // 3. Assign Transparent Frozen Ice tiles (Level 5+, double-layer ice from Level 13+)
+    assignFrozenTiles(tiles, currentLevel, openingSlotIndices);
+
+    // 4. Assign Face-Down Mystery tiles (only on blocked, non-frozen tiles!)
+    assignFaceDownTiles(tiles, currentLevel);
 
     tray = [];
     undoStack = [];
@@ -356,6 +743,9 @@ export function createGameEngine() {
     hintsLeft = INITIAL_HINTS;
     undosLeft = INITIAL_UNDOS;
     shufflesLeft = INITIAL_SHUFFLES;
+    hintsUsed = 0;
+    undosUsed = 0;
+    shufflesUsed = 0;
     hintTileId = null;
     stars = 0;
 
@@ -390,8 +780,16 @@ export function createGameEngine() {
     if (!tile || tile.state !== 'board') {
       return { ok: false, reason: 'not_on_board' };
     }
+    if (tile.iceHits > 0) {
+      return { ok: false, reason: 'frozen', tile: { ...tile } };
+    }
     if (tile.blocked) {
-      return { ok: false, reason: 'blocked' };
+      return {
+        ok: false,
+        reason: 'blocked',
+        blockedReason: tile.blockedReason,
+        tile: { ...tile },
+      };
     }
 
     // Insert right after the last matching tile in the tray (classic Triple Tile UX)
@@ -407,7 +805,10 @@ export function createGameEngine() {
 
     tile.state = 'tray';
     tile.blocked = false;
-    recomputeBlocked(tiles);
+    tile.blockedReason = null;
+    tile.faceDown = false;
+
+    const flippedIds = recomputeBlocked(tiles, { revealFaceDown: true });
 
     moves += 1;
     hintTileId = null;
@@ -420,11 +821,14 @@ export function createGameEngine() {
       tile: { ...tile },
       trayIndex,
       willMatch,
+      flippedIds,
     };
   }
 
   function resolveMatches() {
+    const isFinalLevel = currentLevel.id === LEVELS.length;
     const match = findMatchGroupInTray();
+
     if (match) {
       const matchedTiles = match.entries.map((e) => e.tile);
       const matchedIndices = match.entries.map((e) => e.index);
@@ -435,6 +839,7 @@ export function createGameEngine() {
       for (const t of matchedTiles) {
         t.state = 'matched';
         t.blocked = false;
+        t.blockedReason = null;
       }
 
       // Remove matched IDs from undo history so completed matches cannot be undone
@@ -444,13 +849,78 @@ export function createGameEngine() {
       if (combo > maxCombo) maxCombo = combo;
       nonMatchStreak = 0;
 
-      const points = 100 * combo;
+      // Golden Bonus Triplet: +350 extra score & +1 free Hint!
+      const goldenBonus =
+        matchedTiles.length === 3 && matchedTiles.every((t) => t.golden);
+      const basePoints = 100 * combo;
+      const goldenPoints = goldenBonus ? GOLDEN_BONUS_POINTS : 0;
+      const points = basePoints + goldenPoints;
       score += points;
 
+      if (goldenBonus) {
+        hintsLeft += 1;
+      }
+
+      // Melt/crack transparent ice on every 3-tile match
+      const boardTiles = tiles.filter((t) => t.state === 'board');
+      const frozenBoardTiles = boardTiles.filter((t) => t.iceHits > 0);
+      const iceEvents = [];
+
+      if (frozenBoardTiles.length > 0) {
+        const hasUnfrozenOpen = boardTiles.some(
+          (t) => !t.blocked && t.iceHits === 0
+        );
+        const meltTargets = hasUnfrozenOpen
+          ? frozenBoardTiles.filter((t) => !isTopCovered(t, boardTiles))
+          : frozenBoardTiles;
+
+        const eventByTileId = new Map();
+        for (const t of meltTargets) {
+          const prevHits = t.iceHits;
+          t.iceHits = Math.max(0, t.iceHits - 1);
+          const ev = {
+            tileId: t.id,
+            x: t.x,
+            y: t.y,
+            layer: t.layer,
+            prevHits,
+            remainingHits: t.iceHits,
+          };
+          iceEvents.push(ev);
+          eventByTileId.set(t.id, ev);
+        }
+
+        // Deadlock safety net: if board still has tiles but ZERO unfrozen open tiles
+        // remain after cracking (e.g., all open tiles were iceHits=2 -> 1), shatter open ice!
+        if (!boardTiles.some((t) => !t.blocked && t.iceHits === 0)) {
+          const openFrozen = boardTiles.filter((t) => !t.blocked && t.iceHits > 0);
+          for (const t of openFrozen) {
+            const existing = eventByTileId.get(t.id);
+            if (existing) {
+              t.iceHits = 0;
+              existing.remainingHits = 0;
+            } else {
+              const prevHits = t.iceHits;
+              t.iceHits = 0;
+              iceEvents.push({
+                tileId: t.id,
+                x: t.x,
+                y: t.y,
+                layer: t.layer,
+                prevHits,
+                remainingHits: 0,
+              });
+            }
+          }
+        }
+      }
+
+      let justEarnedMedal = false;
       if (getBoardCount() === 0 && tray.length === 0) {
         status = 'won';
         stars = calculateStars();
-        saveWinProgress(currentLevel.id, stars, score);
+        const saveRes = saveWinProgress(currentLevel.id, stars, score);
+        justEarnedMedal = saveRes.justEarnedMedal;
       }
 
       return {
@@ -459,9 +929,15 @@ export function createGameEngine() {
         matchedIndices,
         tileType: match.type,
         points,
+        basePoints,
+        goldenBonus,
+        goldenPoints,
+        iceEvents,
         combo,
         status,
         stars,
+        isFinalLevel,
+        justEarnedMedal,
       };
     }
 
@@ -481,9 +957,15 @@ export function createGameEngine() {
       matchedIndices: [],
       tileType: null,
       points: 0,
+      basePoints: 0,
+      goldenBonus: false,
+      goldenPoints: 0,
+      iceEvents: [],
       combo,
       status,
       stars,
+      isFinalLevel,
+      justEarnedMedal: false,
     };
   }
 
@@ -511,7 +993,7 @@ export function createGameEngine() {
     const tile = tileById.get(targetId);
     tray = tray.filter((id) => id !== targetId);
     tile.state = 'board';
-    recomputeBlocked(tiles);
+    const flippedIds = recomputeBlocked(tiles, { revealFaceDown: true });
 
     if (status === 'lost') {
       status = 'playing';
@@ -519,10 +1001,12 @@ export function createGameEngine() {
 
     hintTileId = null;
     undosLeft -= 1;
+    undosUsed += 1;
 
     return {
       ok: true,
       tile: { ...tile },
+      flippedIds,
     };
   }
 
@@ -546,7 +1030,8 @@ export function createGameEngine() {
     }
 
     const boardTiles = tiles.filter((t) => t.state === 'board');
-    const openTiles = boardTiles.filter((t) => !t.blocked);
+    // Strictly suggest only unblocked, unfrozen open tiles!
+    const openTiles = boardTiles.filter((t) => !t.blocked && t.iceHits === 0);
     if (openTiles.length === 0) {
       return { ok: false, tileId: null, reason: 'no_open_tiles' };
     }
@@ -618,12 +1103,13 @@ export function createGameEngine() {
       }
     }
 
-    // 5. Fallback: any open tile (prefer highest unblocking potential)
+    // 5. Fallback: any open unfrozen tile (prefer highest unblocking potential)
     if (!chosen) {
       chosen = pickBestCandidate(openTiles, boardTiles);
     }
 
     hintsLeft -= 1;
+    hintsUsed += 1;
     hintTileId = chosen.id;
 
     return {
@@ -632,11 +1118,11 @@ export function createGameEngine() {
     };
   }
 
-  function scoreShuffleCandidate(boardTiles, candidateTypes, trayCounts) {
+  function scoreShuffleCandidate(boardTiles, candidatePairs, trayCounts) {
     const openCounts = new Map();
     for (let i = 0; i < boardTiles.length; i++) {
-      if (!boardTiles[i].blocked) {
-        const sym = candidateTypes[i];
+      if (!boardTiles[i].blocked && boardTiles[i].iceHits === 0) {
+        const sym = candidatePairs[i].type;
         openCounts.set(sym, (openCounts.get(sym) || 0) + 1);
       }
     }
@@ -673,37 +1159,53 @@ export function createGameEngine() {
       trayCounts.set(t.type, (trayCounts.get(t.type) || 0) + 1);
     }
 
-    const originalTypes = boardTiles.map((t) => t.type);
-    const allSame = originalTypes.every((t) => t === originalTypes[0]);
+    // Keep (type, golden) paired together so the 3 golden tiles ALWAYS stay the same symbol!
+    const originalPairs = boardTiles.map((t) => ({ type: t.type, golden: t.golden }));
+    const allSame = originalPairs.every(
+      (p) => p.type === originalPairs[0].type && p.golden === originalPairs[0].golden
+    );
 
-    let bestTypes = null;
+    let bestPairs = null;
     let bestScore = -1;
 
     for (let attempt = 0; attempt < 20; attempt++) {
-      const candidate = shuffleInPlace([...originalTypes]);
-      const changed = allSame || candidate.some((t, i) => t !== originalTypes[i]);
+      const candidate = shuffleInPlace(originalPairs.map((p) => ({ ...p })));
+      const changed =
+        allSame ||
+        candidate.some(
+          (p, i) => p.type !== originalPairs[i].type || p.golden !== originalPairs[i].golden
+        );
       const quality = scoreShuffleCandidate(boardTiles, candidate, trayCounts);
       const totalScore = quality * 10 + (changed ? 1 : 0);
 
       if (totalScore > bestScore) {
         bestScore = totalScore;
-        bestTypes = candidate;
+        bestPairs = candidate;
       }
       if (quality >= 3 && changed) {
         break;
       }
     }
 
-    if (bestTypes) {
+    if (bestPairs) {
       for (let i = 0; i < boardTiles.length; i++) {
-        boardTiles[i].type = bestTypes[i];
+        boardTiles[i].type = bestPairs[i].type;
+        boardTiles[i].golden = bestPairs[i].golden;
       }
     }
 
     shufflesLeft -= 1;
+    shufflesUsed += 1;
     hintTileId = null;
 
     return { ok: true };
+  }
+
+  /**
+   * Persists a level win directly (useful for testing/QA hooks like Level 25 medal unlock).
+   */
+  function saveLevelResult(levelId, earnedStars = 3, finalScore = 1000) {
+    return saveWinProgress(levelId, earnedStars, finalScore);
   }
 
   // Initialize Level 1 by default so getState() is always valid
@@ -719,5 +1221,6 @@ export function createGameEngine() {
     useHint,
     shuffle,
     getProgress,
+    saveLevelResult,
   };
 }

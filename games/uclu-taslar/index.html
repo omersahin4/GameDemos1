@@ -74,6 +74,18 @@
 
       <div class="hud-group hud-right">
         <button
+          id="btn-hud-medal"
+          class="medal-pill-btn hud-medal-btn"
+          type="button"
+          title="Anne Madalyasını Görüntüle"
+          aria-haspopup="dialog"
+          aria-controls="medalModal"
+          hidden
+        >
+          <span class="medal-pill-icon" aria-hidden="true">🏅</span>
+          <span class="medal-pill-label">Anne Madalyası</span>
+        </button>
+        <button
           id="btn-mute"
           class="glass-btn icon-only-btn"
           type="button"
@@ -104,7 +116,7 @@
       <div id="toast-banner" class="toast-banner" role="status" aria-live="polite" hidden></div>
     </main>
 
-    <!-- Bottom Mobile Power-Up Bar -->
+    <!-- Bottom Mobile Power-Up Bar + Subtle Special Tiles Legend -->
     <footer class="powerup-dock" aria-label="Güçlendiriciler">
       <div class="powerup-bar">
         <button
@@ -166,10 +178,31 @@
           <span class="power-key" aria-hidden="true">S</span>
         </button>
       </div>
+
+      <div
+        class="mechanics-legend glass-pill"
+        aria-label="Özel Taş Rehberi"
+        title="? Ters Taş: Önü/yanı açılınca çevrilir • ❄️ Buzlu: Eşleştirme yapınca kırılır • ★ Altın: +350 Skor ve +1 İpucu"
+      >
+        <span class="legend-item">
+          <span class="legend-badge legend-mystery" aria-hidden="true">?</span>
+          <span>Ters Taş</span>
+        </span>
+        <span class="legend-sep" aria-hidden="true">•</span>
+        <span class="legend-item">
+          <span class="legend-badge legend-ice" aria-hidden="true">❄️</span>
+          <span>Buzlu</span>
+        </span>
+        <span class="legend-sep" aria-hidden="true">•</span>
+        <span class="legend-item">
+          <span class="legend-badge legend-gold" aria-hidden="true">★</span>
+          <span>Altın</span>
+        </span>
+      </div>
     </footer>
   </div>
 
-  <!-- Level Select Modal (Bölüm Listesi) -->
+  <!-- Level Select Modal (25-Level Bölüm Listesi) -->
   <div
     id="modal-levels"
     class="modal-backdrop"
@@ -182,7 +215,17 @@
       <div class="modal-header">
         <div class="modal-title-wrap">
           <h2 id="modal-levels-title">Bölüm Listesi</h2>
-          <span id="levels-total-stars" class="total-stars-pill">★ 0 / 45</span>
+          <span id="levels-total-stars" class="total-stars-pill">★ 0 / 75</span>
+          <button
+            id="btn-levels-medal"
+            class="medal-pill-btn"
+            type="button"
+            title="Anne Madalyasını Aç"
+            hidden
+          >
+            <span class="medal-pill-icon" aria-hidden="true">🏅</span>
+            <span class="medal-pill-label">Anne Madalyası</span>
+          </button>
         </div>
         <button
           id="btn-close-levels"
@@ -193,6 +236,24 @@
           ✕
         </button>
       </div>
+
+      <div class="levels-legend-bar" aria-label="Özel Taş Açıklamaları">
+        <span class="legend-item">
+          <span class="legend-badge legend-mystery" aria-hidden="true">?</span>
+          <span>Ters Taş</span>
+        </span>
+        <span class="legend-sep" aria-hidden="true">•</span>
+        <span class="legend-item">
+          <span class="legend-badge legend-ice" aria-hidden="true">❄️</span>
+          <span>Buzlu (Bölüm 5+)</span>
+        </span>
+        <span class="legend-sep" aria-hidden="true">•</span>
+        <span class="legend-item">
+          <span class="legend-badge legend-gold" aria-hidden="true">★</span>
+          <span>Altın Bonus (+350 &amp; +1 İpucu)</span>
+        </span>
+      </div>
+
       <div id="levels-grid" class="levels-grid" role="list"></div>
     </div>
   </div>
@@ -243,6 +304,364 @@
           <button id="btn-victory-levels" class="cta-btn cta-soft" type="button">
             Bölüm Listesi
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grand Finale Modal (ANNE MADALYASI KAZANILDI!) -->
+  <div
+    id="medalModal"
+    class="modal-backdrop medal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="medal-modal-title"
+    hidden
+  >
+    <div class="modal-card modal-medal-card">
+      <button
+        id="btn-close-medal"
+        class="modal-close-btn medal-close-btn"
+        type="button"
+        aria-label="Kapat"
+      >
+        ✕
+      </button>
+
+      <div class="medal-ribbon-pill">✨ BÜYÜK FİNAL • 25 / 25 BÖLÜM ✨</div>
+
+      <!-- Bespoke High-Detail Illustrated Anne Madalyası SVG -->
+      <div class="medal-showcase" id="medal-showcase">
+        <div class="medal-halo" aria-hidden="true"></div>
+
+        <!-- Twinkling Corner Sparkles -->
+        <svg class="medal-sparkle sp-1" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z" fill="#ffd95a" />
+        </svg>
+        <svg class="medal-sparkle sp-2" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 1 L14.4 9.6 L23 12 L14.4 14.4 L12 23 L9.6 14.4 L1 12 L9.6 9.6 Z" fill="#ff7eb6" />
+        </svg>
+        <svg class="medal-sparkle sp-3" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z" fill="#7dd3fc" />
+        </svg>
+        <svg class="medal-sparkle sp-4" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2 L14.3 9.7 L22 12 L14.3 14.3 L12 22 L9.7 14.3 L2 12 L9.7 9.7 Z" fill="#ffe580" />
+        </svg>
+
+        <svg
+          class="anne-medal-svg"
+          viewBox="0 0 200 232"
+          width="180"
+          height="210"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Anne Madalyası — En İyi Anne Altın Madalya"
+        >
+          <defs>
+            <!-- Pleated Royal Rose-Crimson Ribbon Gradients -->
+            <linearGradient id="ribbon-left" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff6b9d" />
+              <stop offset="38%" stop-color="#e11d48" />
+              <stop offset="78%" stop-color="#9f1239" />
+              <stop offset="100%" stop-color="#7c0a2c" />
+            </linearGradient>
+            <linearGradient id="ribbon-right" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ff85b3" />
+              <stop offset="36%" stop-color="#e11d48" />
+              <stop offset="76%" stop-color="#be123c" />
+              <stop offset="100%" stop-color="#881337" />
+            </linearGradient>
+            <linearGradient id="ribbon-fold" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#881337" />
+              <stop offset="100%" stop-color="#4c0519" />
+            </linearGradient>
+
+            <!-- 24K Metallic Gold Gradients -->
+            <linearGradient id="gold-clasp" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff7cc" />
+              <stop offset="32%" stop-color="#ffd54f" />
+              <stop offset="68%" stop-color="#e59a0e" />
+              <stop offset="100%" stop-color="#a86200" />
+            </linearGradient>
+            <linearGradient id="gold-rim" x1="15%" y1="5%" x2="85%" y2="95%">
+              <stop offset="0%" stop-color="#fff8d6" />
+              <stop offset="26%" stop-color="#ffd95c" />
+              <stop offset="56%" stop-color="#f5a616" />
+              <stop offset="82%" stop-color="#d47d06" />
+              <stop offset="100%" stop-color="#fff0a6" />
+            </linearGradient>
+            <radialGradient id="gold-face" cx="42%" cy="35%" r="64%">
+              <stop offset="0%" stop-color="#fffbe0" />
+              <stop offset="36%" stop-color="#ffe175" />
+              <stop offset="74%" stop-color="#f0a71c" />
+              <stop offset="100%" stop-color="#c97906" />
+            </radialGradient>
+            <radialGradient id="gold-inner-well" cx="50%" cy="40%" r="58%">
+              <stop offset="0%" stop-color="#fff4c4" />
+              <stop offset="55%" stop-color="#f7b92c" />
+              <stop offset="100%" stop-color="#c67608" />
+            </radialGradient>
+            <linearGradient id="laurel-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff9db" />
+              <stop offset="55%" stop-color="#ffda63" />
+              <stop offset="100%" stop-color="#d88506" />
+            </linearGradient>
+
+            <!-- Glowing Rose-Gold Heart & Banner Gradients -->
+            <radialGradient id="heart-aura" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ff8fb8" stop-opacity="0.72" />
+              <stop offset="65%" stop-color="#ff4d88" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#ff4d88" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="rose-heart" x1="25%" y1="10%" x2="80%" y2="95%">
+              <stop offset="0%" stop-color="#ffb8d0" />
+              <stop offset="32%" stop-color="#ff5c93" />
+              <stop offset="72%" stop-color="#d81b60" />
+              <stop offset="100%" stop-color="#9c1042" />
+            </linearGradient>
+            <linearGradient id="banner-rose" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#9f1239" />
+              <stop offset="22%" stop-color="#e11d48" />
+              <stop offset="50%" stop-color="#f43f5e" />
+              <stop offset="78%" stop-color="#e11d48" />
+              <stop offset="100%" stop-color="#9f1239" />
+            </linearGradient>
+
+            <!-- Shimmering Sheen Sweep -->
+            <linearGradient id="medal-sheen-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+              <stop offset="42%" stop-color="#fffef0" stop-opacity="0.62" />
+              <stop offset="54%" stop-color="#ffffff" stop-opacity="0.88" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+
+            <clipPath id="medallion-clip">
+              <circle cx="100" cy="142" r="76" />
+            </clipPath>
+
+            <!-- Curved Text Paths -->
+            <path id="top-medal-arc" d="M 55,141 A 45,45 0 0,1 145,141" />
+            <path id="bottom-banner-arc" d="M 42,186 Q 100,207 158,186" />
+
+            <filter id="medal-drop" x="-18%" y="-14%" width="136%" height="136%">
+              <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#7c2d12" flood-opacity="0.28" />
+            </filter>
+          </defs>
+
+          <!-- ===== PLEATED ROYAL ROSE-CRIMSON RIBBON ===== -->
+          <g filter="url(#medal-drop)">
+            <!-- Deep inner shadow fold behind V-drape -->
+            <polygon points="78,72 122,72 110,16 90,16" fill="url(#ribbon-fold)" />
+
+            <!-- Left Draped Ribbon Strap -->
+            <polygon points="44,8 84,8 104,74 74,74" fill="url(#ribbon-left)" stroke="#881337" stroke-width="1.2" />
+            <!-- Left Pleats & Gold Trim Stripes -->
+            <line x1="51" y1="8" x2="79" y2="74" stroke="#ffd86b" stroke-width="2.1" opacity="0.88" />
+            <line x1="77" y1="8" x2="99" y2="74" stroke="#ffd86b" stroke-width="1.7" opacity="0.72" />
+            <polygon points="58,8 66,8 88,74 82,74" fill="#ffffff" opacity="0.16" />
+            <polygon points="69,8 73,8 94,74 91,74" fill="#4c0519" opacity="0.24" />
+
+            <!-- Right Draped Ribbon Strap (overlapping in crisp V-fold) -->
+            <polygon points="156,8 116,8 94,74 126,74" fill="url(#ribbon-right)" stroke="#881337" stroke-width="1.2" />
+            <!-- Right Pleats & Gold Trim Stripes -->
+            <line x1="149" y1="8" x2="121" y2="74" stroke="#ffd86b" stroke-width="2.1" opacity="0.88" />
+            <line x1="123" y1="8" x2="101" y2="74" stroke="#ffd86b" stroke-width="1.7" opacity="0.72" />
+            <polygon points="134,8 142,8 118,74 112,74" fill="#ffffff" opacity="0.18" />
+            <polygon points="126,8 130,8 108,74 105,74" fill="#4c0519" opacity="0.2" />
+
+            <!-- Golden Clasp Bar & Suspension Ring -->
+            <rect x="68" y="64" width="64" height="14" rx="5" fill="url(#gold-clasp)" stroke="#a16207" stroke-width="1.4" />
+            <rect x="74" y="67.5" width="52" height="3.2" rx="1.6" fill="#fffbeb" opacity="0.75" />
+            <!-- Clasp Pastel Gems -->
+            <circle cx="80" cy="71" r="2.3" fill="#ff7eb6" stroke="#fff7cc" stroke-width="0.7" />
+            <circle cx="100" cy="71" r="2.8" fill="#7dd3fc" stroke="#fff7cc" stroke-width="0.8" />
+            <circle cx="120" cy="71" r="2.3" fill="#6ee7b7" stroke="#fff7cc" stroke-width="0.7" />
+            <!-- Suspension Bail Ring -->
+            <ellipse cx="100" cy="83" rx="10" ry="7" fill="none" stroke="url(#gold-clasp)" stroke-width="4.2" />
+            <ellipse cx="100" cy="83" rx="10" ry="7" fill="none" stroke="#fff7cc" stroke-width="1" opacity="0.7" />
+          </g>
+
+          <!-- ===== SCALLOPED 24K GOLD SUNBURST MEDALLION ===== -->
+          <g filter="url(#medal-drop)">
+            <!-- 16-Point Scalloped Sunburst Outer Rim -->
+            <path
+              d="M100 68 L111 76 L125 72 L133 83 L147 84 L150 98 L163 104 L161 118 L171 128 L165 141 L171 154 L161 164 L163 178 L150 184 L147 198 L133 199 L125 210 L111 206 L100 214 L89 206 L75 210 L67 199 L53 198 L50 184 L37 178 L39 164 L29 154 L35 141 L29 128 L39 118 L37 104 L50 98 L53 84 L67 83 L75 72 L89 76 Z"
+              fill="url(#gold-rim)"
+              stroke="#b46906"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            />
+            <!-- Scallop inner highlight ring -->
+            <circle cx="100" cy="141" r="65" fill="url(#gold-face)" stroke="#fff7cc" stroke-width="2.2" />
+            <!-- Embossed beaded inner border -->
+            <circle
+              cx="100"
+              cy="141"
+              r="60"
+              fill="none"
+              stroke="#b46906"
+              stroke-width="2"
+              stroke-dasharray="2.4 5.2"
+              stroke-linecap="round"
+              opacity="0.7"
+            />
+            <!-- Recessed center golden medallion well -->
+            <circle cx="100" cy="141" r="53" fill="url(#gold-inner-well)" stroke="#fff3b0" stroke-width="2" />
+
+            <!-- Embossed Laurel Wreath (Left & Right Curves, clear of top motto arc) -->
+            <g fill="url(#laurel-gold)" stroke="#b46906" stroke-width="0.65" opacity="0.95">
+              <!-- Left Laurel Leaves -->
+              <ellipse cx="56" cy="166" rx="3.9" ry="7.6" transform="rotate(-52 56 166)" />
+              <ellipse cx="50" cy="154" rx="4" ry="8" transform="rotate(-32 50 154)" />
+              <ellipse cx="48" cy="141" rx="4" ry="8.2" transform="rotate(-8 48 141)" />
+              <ellipse cx="51" cy="128" rx="3.9" ry="7.8" transform="rotate(16 51 128)" />
+              <ellipse cx="58" cy="117" rx="3.6" ry="7" transform="rotate(36 58 117)" />
+              <!-- Right Laurel Leaves -->
+              <ellipse cx="144" cy="166" rx="3.9" ry="7.6" transform="rotate(52 144 166)" />
+              <ellipse cx="150" cy="154" rx="4" ry="8" transform="rotate(32 150 154)" />
+              <ellipse cx="152" cy="141" rx="4" ry="8.2" transform="rotate(8 152 141)" />
+              <ellipse cx="149" cy="128" rx="3.9" ry="7.8" transform="rotate(-16 149 128)" />
+              <ellipse cx="142" cy="117" rx="3.6" ry="7" transform="rotate(-36 142 117)" />
+            </g>
+
+            <!-- Tiny Pastel Sparkling Gems around Rim -->
+            <g>
+              <circle cx="100" cy="81" r="3.4" fill="#ff7eb6" stroke="#fff9db" stroke-width="1" />
+              <circle cx="43" cy="122" r="2.8" fill="#7dd3fc" stroke="#fff9db" stroke-width="0.9" />
+              <circle cx="157" cy="122" r="2.8" fill="#7dd3fc" stroke="#fff9db" stroke-width="0.9" />
+              <circle cx="43" cy="160" r="2.8" fill="#6ee7b7" stroke="#fff9db" stroke-width="0.9" />
+              <circle cx="157" cy="160" r="2.8" fill="#c4b5fd" stroke="#fff9db" stroke-width="0.9" />
+            </g>
+
+            <!-- Soft Radiating Sunburst Rays Inside Center -->
+            <g stroke="#fff8cc" stroke-width="1.3" opacity="0.42">
+              <line x1="100" y1="104" x2="100" y2="178" />
+              <line x1="66" y1="141" x2="134" y2="141" />
+              <line x1="75" y1="116" x2="125" y2="166" />
+              <line x1="125" y1="116" x2="75" y2="166" />
+            </g>
+
+            <!-- Curved Top Arc Motto: ★ EN İYİ ANNE ★ -->
+            <text
+              fill="#7c2d12"
+              font-size="8.6"
+              font-weight="900"
+              letter-spacing="1.2"
+              font-family="'Nunito', 'Segoe UI', sans-serif"
+            >
+              <textPath href="#top-medal-arc" startOffset="50%" text-anchor="middle">
+                ★ EN İYİ ANNE ★
+              </textPath>
+            </text>
+
+            <!-- Tiny Royal Gold Crown Above Heart -->
+            <g transform="translate(100, 117)">
+              <path
+                d="M-13 5 L-15 -6 L-6 -1 L0 -10 L6 -1 L15 -6 L13 5 Z"
+                fill="url(#gold-clasp)"
+                stroke="#92400e"
+                stroke-width="1.2"
+                stroke-linejoin="round"
+              />
+              <circle cx="-15" cy="-7" r="2" fill="#fff3b0" stroke="#b45309" stroke-width="0.7" />
+              <circle cx="0" cy="-11" r="2.4" fill="#ff7eb6" stroke="#fff7cc" stroke-width="0.8" />
+              <circle cx="15" cy="-7" r="2" fill="#fff3b0" stroke="#b45309" stroke-width="0.7" />
+              <rect x="-13" y="4" width="26" height="3.2" rx="1.4" fill="#fef08a" stroke="#92400e" stroke-width="0.9" />
+            </g>
+
+            <!-- Glowing Rose-Gold Heart Centerpiece -->
+            <circle cx="100" cy="145" r="27" fill="url(#heart-aura)" />
+            <path
+              d="M100 166 C100 166 75 151 75 136.5 C75 128.5 81.4 123 89 123 C94.2 123 98.1 125.7 100 129.6 C101.9 125.7 105.8 123 111 123 C118.6 123 125 128.5 125 136.5 C125 151 100 166 100 166 Z"
+              fill="url(#rose-heart)"
+              stroke="#fff4c4"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+            <!-- Glossy specular highlight on heart -->
+            <path
+              d="M84 134.5 C84 130.5 87.2 128 90.8 128.5"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              opacity="0.78"
+            />
+
+            <!-- Animated Shimmering Golden Sheen Sweep over Medallion -->
+            <g clip-path="url(#medallion-clip)">
+              <g transform="rotate(24 100 141)">
+                <rect
+                  class="medal-sheen-bar"
+                  x="74"
+                  y="48"
+                  width="46"
+                  height="190"
+                  fill="url(#medal-sheen-grad)"
+                />
+              </g>
+            </g>
+
+            <!-- Curved Bottom Ribbon Banner: ANNE MADALYASI -->
+            <g>
+              <!-- Banner folded tails -->
+              <polygon points="28,176 48,174 44,193 24,191 31,184" fill="#881337" stroke="#ffd86b" stroke-width="1" />
+              <polygon points="172,176 152,174 156,193 176,191 169,184" fill="#881337" stroke="#ffd86b" stroke-width="1" />
+              <!-- Main curved ribbon scroll -->
+              <path
+                d="M36 171 Q100 192 164 171 L160 193 Q100 214 40 193 Z"
+                fill="url(#banner-rose)"
+                stroke="#ffe17d"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+              <text
+                fill="#fffbeb"
+                font-size="11.2"
+                font-weight="900"
+                letter-spacing="1.2"
+                font-family="'Nunito', 'Segoe UI', sans-serif"
+              >
+                <textPath href="#bottom-banner-arc" startOffset="50%" text-anchor="middle">
+                  ANNE MADALYASI
+                </textPath>
+              </text>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <h2 id="medal-modal-title" class="medal-headline">ANNE MADALYASI KAZANILDI!</h2>
+      <p class="medal-subtitle">
+        Tüm 25 bölümü ustalıkla tamamladın — Büyük Şampiyon!
+      </p>
+
+      <div class="outcome-metrics medal-metrics">
+        <div class="metric-box medal-metric-box">
+          <span class="metric-label">Toplam Yıldız</span>
+          <strong id="medal-total-stars" class="metric-value">★ 75 / 75</strong>
+        </div>
+        <div class="metric-box medal-metric-box">
+          <span class="metric-label">Son Bölüm Skoru</span>
+          <strong id="medal-final-score" class="metric-value">0</strong>
+        </div>
+        <div class="metric-box medal-metric-box">
+          <span class="metric-label">En İyi Kombo</span>
+          <strong id="medal-best-combo" class="metric-value">x1</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions medal-actions">
+        <button id="btn-medal-celebrate" class="cta-btn cta-medal-gold" type="button">
+          🎉 Tekrar Kutla
+        </button>
+        <div class="modal-secondary-row">
+          <button id="btn-medal-levels" class="cta-btn cta-soft" type="button">
+            Bölüm Listesi
+          </button>
+          <a id="btn-medal-portal" class="cta-btn cta-soft cta-link-btn" href="../../index.html">
+            Oyun Merkezi
+          </a>
         </div>
       </div>
     </div>

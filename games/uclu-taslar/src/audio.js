@@ -484,6 +484,366 @@ export function createAsmrAudio() {
     });
   }
 
+  // Helper: swept bandpass noise for velvety flip whoosh
+  function playSweptNoise(ac, startTime, duration, freqStart, freqMid, freqEnd, q, peakGain) {
+    if (!noiseBuffer || !compressor) return;
+    const src = ac.createBufferSource();
+    src.buffer = noiseBuffer;
+
+    const filter = ac.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(freqStart, startTime);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(80, freqMid), startTime + duration * 0.45);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(80, freqEnd), startTime + duration);
+    filter.Q.setValueAtTime(q, startTime);
+
+    const env = ac.createGain();
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(peakGain, startTime + duration * 0.25);
+    env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    src.connect(filter);
+    filter.connect(env);
+    env.connect(compressor);
+
+    src.start(startTime);
+    src.stop(startTime + duration + 0.02);
+  }
+
+  // Helper: delicate plucked harp / celesta sparkle note
+  function playHarpNote(ac, startTime, freq, gain = 0.12, duration = 0.55) {
+    playTone(ac, {
+      type: 'sine',
+      startTime,
+      freqStart: freq,
+      duration,
+      attack: 0.003,
+      gain,
+    });
+    playTone(ac, {
+      type: 'triangle',
+      startTime,
+      freqStart: freq * 2,
+      duration: duration * 0.45,
+      attack: 0.002,
+      gain: gain * 0.28,
+      filterFreq: 5600,
+    });
+    playTone(ac, {
+      type: 'sine',
+      startTime,
+      freqStart: freq * 3,
+      duration: Math.min(0.14, duration * 0.22),
+      attack: 0.002,
+      gain: gain * 0.08,
+    });
+  }
+
+  // 10. Crisp velvety card/tile flip whoosh + light reveal click
+  function playTileFlip() {
+    const ac = readyContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const jitter = 0.96 + Math.random() * 0.08;
+
+    // Soft velvety air-turn whoosh
+    playSweptNoise(ac, now, 0.115, 850 * jitter, 2350 * jitter, 1280 * jitter, 2.4, 0.075);
+
+    // Subtle rising body turn whisper
+    playTone(ac, {
+      type: 'sine',
+      startTime: now + 0.01,
+      freqStart: 310 * jitter,
+      freqEnd: 540 * jitter,
+      duration: 0.075,
+      attack: 0.01,
+      gain: 0.075,
+    });
+
+    // Crisp light ivory/ceramic snap right as tile flips face-up
+    const clickTime = now + 0.068;
+    playTone(ac, {
+      type: 'triangle',
+      startTime: clickTime,
+      freqStart: 1240 * jitter,
+      freqEnd: 880 * jitter,
+      duration: 0.036,
+      attack: 0.0015,
+      gain: 0.11,
+      filterFreq: 3200,
+    });
+    playTone(ac, {
+      type: 'sine',
+      startTime: clickTime + 0.006,
+      freqStart: 1760 * jitter,
+      freqEnd: 1980 * jitter,
+      duration: 0.055,
+      attack: 0.002,
+      gain: 0.05,
+    });
+    playNoiseBurst(ac, clickTime, 0.016, 3900 * jitter, 4.2, 0.05);
+  }
+
+  // 11. Sharp chilled glass tap when clicking a frozen tile
+  function playIceTap() {
+    const ac = readyContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const jitter = 0.97 + Math.random() * 0.06;
+
+    // Crisp crystalline glass ping + frosty overtone
+    playTone(ac, {
+      type: 'sine',
+      startTime: now,
+      freqStart: 2220 * jitter,
+      freqEnd: 2140 * jitter,
+      duration: 0.095,
+      attack: 0.0015,
+      gain: 0.115,
+    });
+    playTone(ac, {
+      type: 'sine',
+      startTime: now,
+      freqStart: 3340 * jitter,
+      freqEnd: 3220 * jitter,
+      duration: 0.065,
+      attack: 0.001,
+      gain: 0.065,
+    });
+    playTone(ac, {
+      type: 'sine',
+      startTime: now + 0.004,
+      freqStart: 4680 * jitter,
+      freqEnd: 4520 * jitter,
+      duration: 0.042,
+      attack: 0.001,
+      gain: 0.03,
+    });
+
+    // Tight chilled hollow thud
+    playTone(ac, {
+      type: 'triangle',
+      startTime: now,
+      freqStart: 640 * jitter,
+      freqEnd: 420 * jitter,
+      duration: 0.042,
+      attack: 0.0015,
+      gain: 0.12,
+      filterFreq: 1900,
+    });
+
+    // Frosty surface click
+    playNoiseBurst(ac, now, 0.015, 5400 * jitter, 5.2, 0.06);
+  }
+
+  // 12. Delicate crystalline ice fracture sound
+  function playIceCrack() {
+    const ac = readyContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const jitter = 0.96 + Math.random() * 0.08;
+
+    // Three staggered crisp micro-fracture snaps
+    const snaps = [
+      { dt: 0.000, f: 4200, g: 0.085, d: 0.020 },
+      { dt: 0.028, f: 5900, g: 0.070, d: 0.018 },
+      { dt: 0.062, f: 7100, g: 0.055, d: 0.022 },
+    ];
+    for (const s of snaps) {
+      playNoiseBurst(ac, now + s.dt, s.d, s.f * jitter, 4.8, s.g);
+    }
+
+    // Crystalline glass tension pings
+    playTone(ac, {
+      type: 'sine',
+      startTime: now,
+      freqStart: 1860 * jitter,
+      freqEnd: 1740 * jitter,
+      duration: 0.15,
+      attack: 0.0015,
+      gain: 0.10,
+    });
+    playTone(ac, {
+      type: 'sine',
+      startTime: now + 0.025,
+      freqStart: 2793 * jitter,
+      freqEnd: 2640 * jitter,
+      duration: 0.14,
+      attack: 0.0015,
+      gain: 0.075,
+    });
+    playTone(ac, {
+      type: 'triangle',
+      startTime: now,
+      freqStart: 920 * jitter,
+      freqEnd: 540 * jitter,
+      duration: 0.055,
+      attack: 0.002,
+      gain: 0.09,
+      filterFreq: 2400,
+    });
+  }
+
+  // 13. Bright sparkling frost-shatter chime
+  function playIceShatter() {
+    const ac = readyContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const jitter = 0.97 + Math.random() * 0.06;
+
+    // Crisp frost burst upfront
+    playNoiseBurst(ac, now, 0.045, 4800 * jitter, 3.2, 0.11);
+    playNoiseBurst(ac, now + 0.02, 0.055, 6800 * jitter, 4.5, 0.085);
+
+    // Sparkling cascading crystal chime shards
+    const crystalNotes = [
+      { f: 1567.98, dt: 0.005, g: 0.10, d: 0.24 }, // G6
+      { f: 2093.00, dt: 0.028, g: 0.10, d: 0.28 }, // C7
+      { f: 2349.32, dt: 0.054, g: 0.09, d: 0.26 }, // D7
+      { f: 2637.02, dt: 0.082, g: 0.085, d: 0.30 }, // E7
+      { f: 3135.96, dt: 0.115, g: 0.075, d: 0.34 }, // G7
+      { f: 3520.00, dt: 0.152, g: 0.060, d: 0.36 }, // A7
+    ];
+    for (const n of crystalNotes) {
+      playTone(ac, {
+        type: 'sine',
+        startTime: now + n.dt,
+        freqStart: n.f * jitter,
+        freqEnd: n.f * jitter * 0.996,
+        duration: n.d,
+        attack: 0.002,
+        gain: n.g,
+      });
+      playTone(ac, {
+        type: 'sine',
+        startTime: now + n.dt + 0.004,
+        freqStart: n.f * jitter * 1.5,
+        duration: n.d * 0.45,
+        attack: 0.001,
+        gain: n.g * 0.22,
+      });
+    }
+  }
+
+  // 14. Lush sparkling harp glissando + radiant gold chord
+  function playGoldenMatch() {
+    const ac = readyContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+
+    // Ascending golden major-9th harp glissando
+    const gliss = [
+      523.25,  // C5
+      587.33,  // D5
+      659.25,  // E5
+      783.99,  // G5
+      987.77,  // B5
+      1046.50, // C6
+      1174.66, // D6
+      1318.51, // E6
+      1567.98, // G6
+      1975.53, // B6
+      2093.00, // C7
+    ];
+    gliss.forEach((freq, i) => {
+      const t = now + i * 0.032;
+      const g = 0.11 + (i / gliss.length) * 0.035;
+      playHarpNote(ac, t, freq, g, 0.42 + i * 0.04);
+    });
+
+    // Radiant golden chord bloom at the crown
+    const chordTime = now + 0.34;
+    const chord = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+    chord.forEach((freq, i) => {
+      playTone(ac, {
+        type: 'sine',
+        startTime: chordTime + i * 0.014,
+        freqStart: freq,
+        duration: 0.95,
+        attack: 0.024,
+        gain: 0.075,
+      });
+    });
+
+    // High twinkling gold star chimes
+    playKalimbaNote(ac, chordTime + 0.08, 2093.00, 0.09, 0.65);
+    playKalimbaNote(ac, chordTime + 0.19, 2637.02, 0.07, 0.72);
+  }
+
+  // 15. Warm, emotional, joyful multi-chord celebratory fanfare for Anne Madalyası!
+  function playGrandMedalFanfare() {
+    const ac = readyContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+
+    // 1. Opening shimmering golden harp pickup sweep (0.00s - 0.36s)
+    const pickup = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99];
+    pickup.forEach((freq, i) => {
+      playHarpNote(ac, now + i * 0.052, freq, 0.105, 0.65);
+    });
+
+    // 2. Warm pad chord progressions supporting the joyful melody
+    const chords = [
+      // C major warm bloom
+      { t: 0.36, d: 0.80, notes: [261.63, 329.63, 392.00, 523.25], g: 0.075 },
+      // F major 7 heartfelt lift
+      { t: 1.06, d: 0.68, notes: [349.23, 440.00, 523.25, 659.25], g: 0.072 },
+      // G9sus4 anticipation
+      { t: 1.62, d: 0.45, notes: [392.00, 493.88, 587.33, 659.25], g: 0.072 },
+      // Grand Radiant C major 9 finale!
+      { t: 2.00, d: 1.65, notes: [261.63, 392.00, 523.25, 659.25, 783.99, 987.77, 1174.66], g: 0.070 },
+    ];
+    for (const ch of chords) {
+      ch.notes.forEach((freq, idx) => {
+        playTone(ac, {
+          type: 'sine',
+          startTime: now + ch.t + idx * 0.012,
+          freqStart: freq,
+          duration: ch.d,
+          attack: 0.03,
+          gain: ch.g,
+        });
+        // Gentle warm triangle velvet undertone on root/fifth
+        if (idx < 2) {
+          playTone(ac, {
+            type: 'triangle',
+            startTime: now + ch.t,
+            freqStart: freq,
+            duration: ch.d * 0.9,
+            attack: 0.035,
+            gain: ch.g * 0.35,
+            filterFreq: 1100,
+          });
+        }
+      });
+    }
+
+    // 3. Soaring emotional celebratory kalimba-bell melody
+    const melody = [
+      { f: 659.25, t: 0.36, g: 0.16, d: 0.44 },  // E5
+      { f: 783.99, t: 0.58, g: 0.16, d: 0.44 },  // G5
+      { f: 1046.50, t: 0.80, g: 0.18, d: 0.52 }, // C6
+      { f: 987.77, t: 1.06, g: 0.15, d: 0.36 },  // B5
+      { f: 880.00, t: 1.24, g: 0.16, d: 0.42 },  // A5
+      { f: 783.99, t: 1.44, g: 0.15, d: 0.38 },  // G5
+      { f: 880.00, t: 1.62, g: 0.16, d: 0.34 },  // A5
+      { f: 987.77, t: 1.80, g: 0.17, d: 0.36 },  // B5
+      { f: 1046.50, t: 2.00, g: 0.19, d: 1.10 }, // C6! (Grand Peak)
+      { f: 1318.51, t: 2.08, g: 0.14, d: 1.05 }, // E6
+      { f: 1567.98, t: 2.16, g: 0.14, d: 1.15 }, // G6
+      { f: 2093.00, t: 2.26, g: 0.13, d: 1.25 }, // C7!
+    ];
+    for (const m of melody) {
+      playKalimbaNote(ac, now + m.t, m.f, m.g, m.d);
+    }
+
+    // 4. Sparkling celebratory firework chime tail (2.42s - 2.95s)
+    const sparkles = [1567.98, 1975.53, 2093.00, 2349.32, 2637.02];
+    sparkles.forEach((freq, i) => {
+      playHarpNote(ac, now + 2.42 + i * 0.085, freq, 0.075 - i * 0.006, 0.65);
+    });
+  }
+
   return {
     unlock,
     setMuted,
@@ -497,5 +857,11 @@ export function createAsmrAudio() {
     playBlocked,
     playWin,
     playLose,
+    playTileFlip,
+    playIceTap,
+    playIceCrack,
+    playIceShatter,
+    playGoldenMatch,
+    playGrandMedalFanfare,
   };
 }

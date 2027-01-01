@@ -13,6 +13,8 @@
     <div class="aura aura-pastel"></div>
     <div class="aura aura-rocket"></div>
     <div class="aura aura-voxel"></div>
+    <div class="aura aura-arena"></div>
+    <div class="aura aura-rog"></div>
     <div class="grid-overlay"></div>
   </div>
 
@@ -24,7 +26,7 @@
       </div>
       <h1 class="portal-title">OYUN MERKEZİ</h1>
       <p class="portal-subtitle">
-        Karanlık koridorlarda gerilimden pastel taşlara, roket mühendisliğinden 2D piksel dünyasına — oynamak istediğin oyunu seç.
+        Karanlık koridorlardan pastel taşlara, roket mühendisliğinden 2D piksel dünyasına ve 3 fazlı retro boss arenasına — oynamak istediğin oyunu seç.
       </p>
     </header>
 
@@ -277,11 +279,11 @@
             <div id="uclu-progress-badge" class="progress-badge hidden" aria-live="polite"></div>
           </div>
           <p class="card-desc">
-            Katmanlı pastel taşları seçip 7'li tepsiye diz, aynı 3 taşı eşleştirerek patlat! İpucu, geri alma ve karıştırma güçleriyle 15 bölümü yıldızlarla tamamla.
+            Katmanlı pastel taşları seçip 7'li tepsiye diz, aynı 3 taşı eşleştirerek patlat! İpucu, geri alma ve karıştırma güçleriyle 25 bölümü yıldızlarla tamamla.
           </p>
           <ul class="tag-list" aria-label="Özellikler">
             <li class="tag tag-pastel">3'lü Tepsi</li>
-            <li class="tag tag-pastel">15 Bölüm</li>
+            <li class="tag tag-pastel">25 Bölüm</li>
             <li class="tag tag-pastel">ASMR Sesler</li>
           </ul>
           <div class="card-footer">
@@ -617,6 +619,353 @@
           </div>
         </div>
       </article>
+
+      <!-- OYUN 5: GÖLGE ARENA -->
+      <article class="game-card card-arena">
+        <a class="card-preview-link" href="./games/golge-arena/index.html" aria-label="Gölge Arena oyununu aç">
+          <div class="card-preview preview-arena">
+            <span class="genre-badge badge-arena">RETRO BOSS / KAÇIŞ</span>
+            <span class="slot-number slot-arena">OYUN 05</span>
+            <svg class="preview-svg" viewBox="0 0 400 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gölge Arena önizleme çizimi">
+              <defs>
+                <radialGradient id="a-crimson" cx="50%" cy="32%" r="55%">
+                  <stop offset="0%" stop-color="#ff2442" stop-opacity="0.34" />
+                  <stop offset="60%" stop-color="#6b0718" stop-opacity="0.12" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="a-laser" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#ff2442" stop-opacity="0.95" />
+                  <stop offset="50%" stop-color="#ffffff" stop-opacity="1" />
+                  <stop offset="100%" stop-color="#ff2442" stop-opacity="0.95" />
+                </linearGradient>
+              </defs>
+
+              <!-- Pure pitch-black Undertale stage -->
+              <rect width="400" height="210" fill="#000000" />
+              <rect width="400" height="210" fill="url(#a-crimson)" />
+
+              <!-- Faint classic retro battle grid behind boss -->
+              <g stroke="#1b3a2c" stroke-width="1" opacity="0.55">
+                <path d="M24 38H376M24 62H376M24 86H376M24 110H376" />
+                <path d="M60 28V122M116 28V122M172 28V122M228 28V122M284 28V122M340 28V122" />
+              </g>
+
+              <!-- Mini 3 Red Pixel Hearts (Top-Left Signature) -->
+              <g transform="translate(14, 42)" shape-rendering="crispEdges">
+                <path fill="#ff2442" d="M2 0h3v1h2V0h3v1h1v4h-1v1H9v1H8v1H7v1H5V8H4V7H3V6H2V5H1V1h1V0z" />
+                <path fill="#ff2442" transform="translate(14,0)" d="M2 0h3v1h2V0h3v1h1v4h-1v1H9v1H8v1H7v1H5V8H4V7H3V6H2V5H1V1h1V0z" />
+                <path fill="#ff2442" transform="translate(28,0)" d="M2 0h3v1h2V0h3v1h1v4h-1v1H9v1H8v1H7v1H5V8H4V7H3V6H2V5H1V1h1V0z" />
+              </g>
+
+              <!-- Animated-style Pixel Boss Silhouette Above Arena -->
+              <g shape-rendering="crispEdges">
+                <!-- Crown spikes -->
+                <rect x="176" y="16" width="6" height="8" fill="#ffd60a" />
+                <rect x="197" y="12" width="6" height="12" fill="#ffd60a" />
+                <rect x="218" y="16" width="6" height="8" fill="#ffd60a" />
+                <!-- Skull-hooded head & dark robes -->
+                <rect x="172" y="24" width="56" height="6" fill="#ffffff" />
+                <rect x="166" y="30" width="68" height="38" fill="#0d0d14" stroke="#ffffff" stroke-width="2.5" />
+                <rect x="154" y="64" width="92" height="18" fill="#090910" stroke="#ffffff" stroke-width="2" />
+                <!-- Blazing pixel boss eyes -->
+                <rect x="178" y="40" width="14" height="9" fill="#ff2442" />
+                <rect x="208" y="40" width="14" height="9" fill="#ff2442" />
+                <rect x="183" y="43" width="5" height="3" fill="#ffffff" />
+                <rect x="212" y="43" width="5" height="3" fill="#ffffff" />
+                <!-- Jagged teeth / grin -->
+                <rect x="184" y="56" width="32" height="4" fill="#ffffff" />
+                <rect x="190" y="56" width="4" height="4" fill="#000000" />
+                <rect x="198" y="56" width="4" height="4" fill="#000000" />
+                <rect x="206" y="56" width="4" height="4" fill="#000000" />
+
+                <!-- Floating left & right pixel clawed hands -->
+                <g transform="translate(114, 42)">
+                  <rect x="0" y="6" width="24" height="16" fill="#0d0d14" stroke="#ffffff" stroke-width="2" />
+                  <rect x="2" y="22" width="5" height="9" fill="#ff2442" />
+                  <rect x="10" y="22" width="5" height="11" fill="#ff2442" />
+                  <rect x="18" y="22" width="5" height="9" fill="#ff2442" />
+                </g>
+                <g transform="translate(262, 42)">
+                  <rect x="0" y="6" width="24" height="16" fill="#0d0d14" stroke="#ffffff" stroke-width="2" />
+                  <rect x="2" y="22" width="5" height="9" fill="#ff2442" />
+                  <rect x="10" y="22" width="5" height="11" fill="#ff2442" />
+                  <rect x="18" y="22" width="5" height="9" fill="#ff2442" />
+                </g>
+              </g>
+
+              <!-- Crisp White-Bordered Classic Undertale Arena Box -->
+              <rect x="86" y="90" width="228" height="106" fill="#000000" stroke="#ffffff" stroke-width="4" />
+
+              <!-- Pulsing Red Telegraph Laser Lines inside Arena -->
+              <line x1="90" y1="118" x2="310" y2="178" stroke="#ff2442" stroke-width="8" opacity="0.28" />
+              <line x1="90" y1="118" x2="310" y2="178" stroke="#ff2442" stroke-width="2.5" stroke-dasharray="7 5" />
+              <line x1="90" y1="168" x2="310" y2="112" stroke="#ff2442" stroke-width="10" opacity="0.34" />
+              <line x1="90" y1="168" x2="310" y2="112" stroke="url(#a-laser)" stroke-width="3.2" />
+
+              <!-- Warning emitter diamonds on arena edge -->
+              <polygon points="86,118 93,112 100,118 93,124" fill="#ff2442" stroke="#ffffff" stroke-width="1.2" />
+              <polygon points="86,168 93,162 100,168 93,174" fill="#ff2442" stroke="#ffffff" stroke-width="1.2" />
+
+              <!-- Rapid Bullets & Spears -->
+              <g shape-rendering="crispEdges">
+                <rect x="128" y="102" width="6" height="6" fill="#ffffff" />
+                <rect x="148" y="114" width="6" height="6" fill="#ffd60a" />
+                <rect x="246" y="108" width="6" height="6" fill="#ffffff" />
+                <rect x="268" y="132" width="7" height="7" fill="#ff2442" />
+                <rect x="280" y="162" width="6" height="6" fill="#ffd60a" />
+                <rect x="116" y="176" width="6" height="6" fill="#ffffff" />
+                <polygon points="222,126 234,122 228,134" fill="#ff5c74" />
+                <polygon points="154,154 166,150 160,162" fill="#ffffff" />
+              </g>
+
+              <!-- Tiny Pixel Warrior Mid-Dodge Roll (Takla) with Cyan Afterimages -->
+              <g shape-rendering="crispEdges">
+                <!-- Fading afterimages -->
+                <rect x="170" y="148" width="12" height="12" fill="#00f0ff" opacity="0.22" />
+                <rect x="184" y="146" width="13" height="13" fill="#00f0ff" opacity="0.46" />
+                <!-- Rolling Pixel Warrior -->
+                <rect x="200" y="142" width="16" height="16" fill="#ffffff" />
+                <rect x="202" y="144" width="12" height="12" fill="#182032" />
+                <rect x="202" y="145" width="12" height="4" fill="#00f0ff" />
+                <rect x="209" y="150" width="3" height="3" fill="#ffffff" />
+                <!-- Gold Graze Spark -->
+                <rect x="220" y="136" width="4" height="4" fill="#ffd60a" />
+                <rect x="225" y="132" width="3" height="3" fill="#00f0ff" />
+              </g>
+            </svg>
+          </div>
+        </a>
+
+        <div class="card-body">
+          <div class="card-head-row">
+            <h2 class="card-title">Gölge Arena</h2>
+            <div id="arena-progress-badge" class="progress-badge progress-badge-arena hidden" aria-live="polite"></div>
+          </div>
+          <p class="card-desc">
+            3 fazlı gölge hükümdarının lazer, hareketli duvar ve yumruk saldırılarından takla atarak kaç, graze ile saldırı barını doldur ve karşı darbe vur!
+          </p>
+          <ul class="tag-list" aria-label="Özellikler">
+            <li class="tag tag-arena">3 Faz Boss</li>
+            <li class="tag tag-arena">Takla &amp; Graze</li>
+            <li class="tag tag-arena">8-Bit Müzik</li>
+          </ul>
+          <div class="card-footer">
+            <a class="play-btn play-btn-arena" href="./games/golge-arena/index.html">
+              <span>OYNA</span>
+              <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 10h11m-4.5-4.5L15.5 10l-4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- OYUN 6: ROG -->
+      <article class="game-card card-rog">
+        <a class="card-preview-link" href="./games/rog/index.html" aria-label="ROG oyununu aç">
+          <div class="card-preview preview-rog">
+            <span class="genre-badge badge-rog">SOULS-LIKE / 2D PIXEL</span>
+            <span class="slot-number slot-rog">OYUN 06</span>
+            <svg class="preview-svg" viewBox="0 0 400 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ROG yanan harabe şehir ve parry çarpışması önizleme çizimi">
+              <defs>
+                <linearGradient id="rog-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#0b060a" />
+                  <stop offset="44%" stop-color="#2b1015" />
+                  <stop offset="78%" stop-color="#6e2116" />
+                  <stop offset="100%" stop-color="#c44b19" />
+                </linearGradient>
+                <radialGradient id="rog-moon" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#f7ebd6" stop-opacity="0.92" />
+                  <stop offset="42%" stop-color="#d7a884" stop-opacity="0.34" />
+                  <stop offset="100%" stop-color="#d7a884" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="rog-fire-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ff9b3d" stop-opacity="0.72" />
+                  <stop offset="55%" stop-color="#d93b18" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#d93b18" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="rog-parry-burst" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+                  <stop offset="30%" stop-color="#ffe07d" stop-opacity="0.92" />
+                  <stop offset="68%" stop-color="#f59e0b" stop-opacity="0.38" />
+                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <!-- Burning Crimson-Ash Sky -->
+              <rect width="400" height="210" fill="url(#rog-sky)" />
+
+              <!-- Veiled Pale Ash Moon -->
+              <circle cx="294" cy="48" r="36" fill="url(#rog-moon)" />
+              <circle cx="294" cy="48" r="15" fill="#efe2cc" opacity="0.88" />
+              <ellipse cx="288" cy="54" rx="28" ry="5" fill="#2b1216" opacity="0.5" />
+
+              <!-- Distant Fire Horizon Glow -->
+              <ellipse cx="112" cy="156" rx="110" ry="44" fill="url(#rog-fire-glow)" />
+              <ellipse cx="322" cy="158" rx="95" ry="40" fill="url(#rog-fire-glow)" />
+
+              <!-- Far Parallax Gothic Cathedral Spires & Ruined Towers -->
+              <g fill="#190b0f">
+                <!-- Left Bell Tower -->
+                <polygon points="24,164 24,70 36,48 48,70 48,164" />
+                <rect x="33" y="80" width="6" height="16" rx="3" fill="#e65c1f" opacity="0.72" />
+                <!-- Shattered Spire -->
+                <polygon points="62,164 62,92 78,66 90,84 96,164" />
+                <rect x="74" y="102" width="5" height="12" fill="#f58a2c" opacity="0.55" />
+                <!-- Central Ruined Cathedral -->
+                <polygon points="154,164 154,84 166,54 178,84 196,76 206,42 216,76 232,88 232,164" />
+                <rect x="203" y="84" width="6" height="18" rx="3" fill="#ff7b29" opacity="0.7" />
+                <!-- Right Gothic Ruin -->
+                <polygon points="318,164 318,76 336,46 352,74 366,68 378,94 378,164" />
+                <rect x="333" y="88" width="7" height="16" rx="3" fill="#f97316" opacity="0.65" />
+              </g>
+
+              <!-- Midground Crumbling Arches & Upper Balcony Ledge -->
+              <g fill="#12090c" stroke="#361c1d" stroke-width="1">
+                <path d="M0,164 L0,118 L58,118 L58,164 L44,164 L44,136 Q30,126 16,136 L16,164 Z" />
+                <path d="M342,164 L342,112 L400,112 L400,164 L384,164 L384,132 Q370,122 356,132 L356,164 Z" />
+              </g>
+              <!-- Climbable Ruined Balcony -->
+              <g shape-rendering="crispEdges">
+                <rect x="14" y="114" width="68" height="7" fill="#3a2826" />
+                <rect x="14" y="114" width="68" height="2" fill="#6d4c41" />
+                <rect x="20" y="104" width="3" height="10" fill="#2b1b1b" />
+                <rect x="34" y="104" width="3" height="10" fill="#2b1b1b" />
+                <rect x="48" y="107" width="3" height="7" fill="#2b1b1b" />
+                <rect x="18" y="104" width="22" height="2" fill="#462e2c" />
+              </g>
+
+              <!-- Flickering Iron Fire Brazier (Left Street) -->
+              <g shape-rendering="crispEdges">
+                <circle cx="88" cy="144" r="24" fill="url(#rog-fire-glow)" />
+                <rect x="82" y="154" width="12" height="16" fill="#1e1718" />
+                <rect x="79" y="150" width="18" height="5" fill="#3a2b28" />
+                <rect x="83" y="142" width="10" height="8" fill="#ea580c" />
+                <rect x="85" y="137" width="6" height="8" fill="#facc15" />
+                <rect x="87" y="133" width="3" height="5" fill="#fff7cd" />
+              </g>
+
+              <!-- Cobblestone Ruined Street Floor -->
+              <g shape-rendering="crispEdges">
+                <rect x="0" y="170" width="400" height="40" fill="#150d0f" />
+                <rect x="0" y="170" width="400" height="4" fill="#4a312c" />
+                <rect x="12" y="176" width="32" height="8" fill="#26181a" />
+                <rect x="52" y="176" width="42" height="8" fill="#211417" />
+                <rect x="102" y="176" width="36" height="8" fill="#2a1b1d" />
+                <rect x="148" y="176" width="46" height="8" fill="#221518" />
+                <rect x="204" y="176" width="38" height="8" fill="#291a1c" />
+                <rect x="252" y="176" width="44" height="8" fill="#211417" />
+                <rect x="306" y="176" width="38" height="8" fill="#2a1b1d" />
+                <rect x="352" y="176" width="40" height="8" fill="#231618" />
+                <rect x="28" y="188" width="46" height="10" fill="#1b1013" />
+                <rect x="124" y="188" width="52" height="10" fill="#1c1114" />
+                <rect x="228" y="188" width="48" height="10" fill="#1a1013" />
+                <rect x="318" y="188" width="50" height="10" fill="#1d1215" />
+              </g>
+
+              <!-- Armored Pixel Knight (Left-Center, Facing Right, Parry Stance) -->
+              <g shape-rendering="crispEdges">
+                <!-- Flowing Crimson-Charcoal Cape -->
+                <polygon points="142,130 120,144 114,164 136,162 146,144" fill="#6b141a" />
+                <polygon points="140,134 126,148 122,162 134,158" fill="#991b22" />
+                <!-- Legs & Greaves -->
+                <rect x="142" y="154" width="6" height="16" fill="#2c2930" />
+                <rect x="152" y="154" width="6" height="16" fill="#3b363f" />
+                <rect x="152" y="154" width="2" height="14" fill="#6b6470" />
+                <!-- Dark Plate Cuirass & Pauldrons -->
+                <rect x="140" y="130" width="18" height="24" fill="#35313a" />
+                <rect x="144" y="132" width="10" height="18" fill="#524c57" />
+                <rect x="138" y="128" width="8" height="8" fill="#655d68" />
+                <rect x="154" y="128" width="8" height="8" fill="#776e7a" />
+                <!-- Gothic Visor Helmet with Ridge -->
+                <rect x="143" y="114" width="14" height="14" fill="#4f4954" />
+                <rect x="146" y="110" width="8" height="4" fill="#7b727d" />
+                <rect x="145" y="118" width="12" height="4" fill="#171316" />
+                <rect x="151" y="119" width="4" height="2" fill="#f5b855" />
+                <!-- Steel Longsword Raised to Parry -->
+                <rect x="160" y="135" width="10" height="5" fill="#4b4550" />
+                <rect x="168" y="128" width="4" height="14" fill="#c8943c" />
+                <polygon points="172,134 198,112 202,115 176,138" fill="#e5dfd3" />
+                <polygon points="173,135 198,112 200,113 175,136" fill="#ffffff" />
+              </g>
+
+              <!-- Gaunt Hollow Swordsman (Right-Center, Facing Left, Mid-Swing) -->
+              <g shape-rendering="crispEdges">
+                <!-- Tattered Hollow Cloak & Legs -->
+                <polygon points="244,132 262,146 268,166 248,162" fill="#3a191c" />
+                <rect x="234" y="154" width="6" height="16" fill="#2a2425" />
+                <rect x="246" y="154" width="6" height="16" fill="#201b1c" />
+                <!-- Rusted Breastplate & Rags -->
+                <rect x="232" y="128" width="18" height="26" fill="#47332d" />
+                <rect x="235" y="132" width="10" height="14" fill="#63453c" />
+                <rect x="228" y="128" width="7" height="7" fill="#5b3d34" />
+                <!-- Sunken Hollow Helm & Glowing Eye -->
+                <rect x="233" y="112" width="14" height="15" fill="#4a3c38" />
+                <rect x="231" y="116" width="8" height="5" fill="#120b0c" />
+                <rect x="233" y="118" width="3" height="2" fill="#ef4444" />
+                <!-- Jagged Rusted Blade Striking Down -->
+                <rect x="220" y="126" width="10" height="5" fill="#4c3832" />
+                <polygon points="222,126 196,112 199,108 225,122" fill="#9c7d6e" />
+                <polygon points="221,125 198,112 200,110 222,123" fill="#d4b4a3" />
+              </g>
+
+              <!-- GOLDEN PARRY CLASH FLASH! -->
+              <g>
+                <circle cx="198" cy="113" r="34" fill="url(#rog-parry-burst)" />
+                <circle cx="198" cy="113" r="19" fill="none" stroke="#ffe58f" stroke-width="1.6" opacity="0.82" />
+                <polygon points="198,84 202,109 226,113 202,117 198,142 194,117 170,113 194,109" fill="#fff7d1" />
+                <polygon points="198,96 200,111 215,113 200,115 198,130 196,115 181,113 196,111" fill="#ffffff" />
+                <!-- Flying Golden Parry Sparks -->
+                <g shape-rendering="crispEdges" fill="#fde047">
+                  <rect x="178" y="92" width="3" height="3" />
+                  <rect x="218" y="90" width="4" height="4" />
+                  <rect x="226" y="104" width="3" height="3" />
+                  <rect x="170" y="126" width="3" height="3" />
+                  <rect x="216" y="128" width="3" height="3" />
+                  <rect x="188" y="136" width="3" height="3" fill="#fb923c" />
+                </g>
+              </g>
+
+              <!-- Rising Glowing Embers & Floating Ash -->
+              <g shape-rendering="crispEdges">
+                <rect x="44" y="92" width="3" height="3" fill="#fb923c" />
+                <rect x="108" y="72" width="3" height="3" fill="#fde047" />
+                <rect x="134" y="104" width="2" height="2" fill="#f97316" />
+                <rect x="242" y="82" width="3" height="3" fill="#fb923c" />
+                <rect x="278" y="124" width="3" height="3" fill="#fde047" />
+                <rect x="314" y="96" width="2" height="2" fill="#fb923c" />
+                <rect x="358" y="140" width="3" height="3" fill="#f97316" />
+                <rect x="66" y="136" width="2" height="2" fill="#fde047" />
+                <rect x="164" y="64" width="2" height="2" fill="#d6c5b8" opacity="0.65" />
+                <rect x="266" y="66" width="2" height="2" fill="#d6c5b8" opacity="0.55" />
+              </g>
+            </svg>
+          </div>
+        </a>
+
+        <div class="card-body">
+          <div class="card-head-row">
+            <h2 class="card-title">ROG</h2>
+            <div id="rog-progress-badge" class="progress-badge progress-badge-rog hidden" aria-live="polite"></div>
+          </div>
+          <p class="card-desc">
+            Yanan harabe şehrin sokak ve çatılarında ilerle; 3'lü kılıç kombosu, zamanlı parry, takla ve Estus iksiriyle kül kapısına ulaş!
+          </p>
+          <ul class="tag-list" aria-label="Özellikler">
+            <li class="tag tag-rog">Parry &amp; Blok</li>
+            <li class="tag tag-rog">Pixel Art</li>
+            <li class="tag tag-rog">Yanan Şehir</li>
+          </ul>
+          <div class="card-footer">
+            <a class="play-btn play-btn-rog" href="./games/rog/index.html">
+              <span>OYNA</span>
+              <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 10h11m-4.5-4.5L15.5 10l-4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </article>
     </main>
 
     <footer class="portal-footer">
@@ -629,7 +978,7 @@
   <script>
     (function renderTileGameProgress() {
       const STORAGE_KEY = 'uclu_taslar_progress_v1';
-      const TOTAL_LEVELS = 15;
+      const TOTAL_LEVELS = 25;
       const MAX_STARS = TOTAL_LEVELS * 3;
       const badgeEl = document.getElementById('uclu-progress-badge');
       if (!badgeEl) return;
@@ -660,8 +1009,13 @@
 
           const unlockedRaw = typeof data.unlockedLevel === 'number' ? Math.floor(data.unlockedLevel) : 1;
           const unlockedLevel = Math.min(TOTAL_LEVELS, Math.max(1, unlockedRaw));
+          const medalEarned = Boolean(data.medalEarned);
 
-          if (totalStars > 0 || unlockedLevel > 1 || completedLevels > 0) {
+          if (medalEarned) {
+            badgeEl.textContent = `🏅 Anne Madalyası • ★ ${totalStars}/${MAX_STARS}`;
+            badgeEl.title = `Anne Madalyası kazanıldı! ${completedLevels}/${TOTAL_LEVELS} bölüm tamamlandı, ${totalStars} yıldız`;
+            badgeEl.classList.remove('hidden');
+          } else if (totalStars > 0 || unlockedLevel > 1 || completedLevels > 0) {
             badgeEl.textContent = `★ ${totalStars}/${MAX_STARS} • Bölüm ${unlockedLevel}/${TOTAL_LEVELS}`;
             badgeEl.title = `${completedLevels} bölüm tamamlandı, ${totalStars} yıldız kazanıldı`;
             badgeEl.classList.remove('hidden');
@@ -752,6 +1106,102 @@
           if (data && typeof data === 'object') {
             badgeEl.textContent = '💾 Kayıtlı Dünya';
             badgeEl.title = 'Kayıtlı Piksel Dünya haritan devam etmeye hazır';
+            badgeEl.classList.remove('hidden');
+          } else {
+            badgeEl.classList.add('hidden');
+          }
+        } catch (_err) {
+          badgeEl.classList.add('hidden');
+        }
+      }
+
+      updateBadge();
+      window.addEventListener('pageshow', updateBadge);
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === STORAGE_KEY) updateBadge();
+      });
+    })();
+
+    (function renderArenaGameProgress() {
+      const STORAGE_KEY = 'golge_arena_v1';
+      const badgeEl = document.getElementById('arena-progress-badge');
+      if (!badgeEl) return;
+
+      function updateBadge() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            badgeEl.classList.add('hidden');
+            return;
+          }
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== 'object') {
+            badgeEl.classList.add('hidden');
+            return;
+          }
+
+          const defeated = Boolean(data.bossDefeated);
+          const bestScore = typeof data.bestScore === 'number' && Number.isFinite(data.bestScore)
+            ? Math.max(0, Math.floor(data.bestScore))
+            : 0;
+
+          if (defeated && bestScore > 0) {
+            badgeEl.textContent = `👑 Boss Yenildi • 🏆 ${bestScore}`;
+            badgeEl.title = `Gölge Hükümdar yenildi! En yüksek skor: ${bestScore}`;
+            badgeEl.classList.remove('hidden');
+          } else if (defeated) {
+            badgeEl.textContent = '👑 Boss Yenildi';
+            badgeEl.title = 'Gölge Hükümdar 3 fazda yenildi';
+            badgeEl.classList.remove('hidden');
+          } else if (bestScore > 0) {
+            badgeEl.textContent = `🏆 ${bestScore}`;
+            badgeEl.title = `En yüksek skor: ${bestScore}`;
+            badgeEl.classList.remove('hidden');
+          } else {
+            badgeEl.classList.add('hidden');
+          }
+        } catch (_err) {
+          badgeEl.classList.add('hidden');
+        }
+      }
+
+      updateBadge();
+      window.addEventListener('pageshow', updateBadge);
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === STORAGE_KEY) updateBadge();
+      });
+    })();
+
+    (function renderRogGameProgress() {
+      const STORAGE_KEY = 'rog_progress_v1';
+      const badgeEl = document.getElementById('rog-progress-badge');
+      if (!badgeEl) return;
+
+      function updateBadge() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            badgeEl.classList.add('hidden');
+            return;
+          }
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== 'object') {
+            badgeEl.classList.add('hidden');
+            return;
+          }
+
+          if (data.level1Cleared) {
+            badgeEl.textContent = '🔥 Bölüm 1 Tamamlandı';
+            const extras = [];
+            if (typeof data.bestTime === 'number' && Number.isFinite(data.bestTime) && data.bestTime > 0) {
+              extras.push(`En iyi süre: ${data.bestTime.toFixed(1)} sn`);
+            }
+            if (typeof data.totalParries === 'number' && data.totalParries > 0) {
+              extras.push(`Toplam parry: ${Math.floor(data.totalParries)}`);
+            }
+            badgeEl.title = extras.length > 0
+              ? `Bölüm 1: Yanan Harabe Şehir tamamlandı (${extras.join(', ')})`
+              : 'Bölüm 1: Yanan Harabe Şehir tamamlandı';
             badgeEl.classList.remove('hidden');
           } else {
             badgeEl.classList.add('hidden');

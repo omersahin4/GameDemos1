@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROG — Bölüm I: Yanan Harabe Şehir</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0608'/%3E%3Crect x='2' y='2' width='28' height='28' rx='4' fill='none' stroke='%239b6b3a' stroke-width='1.8'/%3E%3Cpath d='M16 4l3 7-3 15-3-15 3-7z' fill='%23e2d5c3'/%3E%3Cpath d='M16 4l3 7-3 15V4z' fill='%23b5a48e'/%3E%3Crect x='9' y='21' width='14' height='2.6' rx='1' fill='%23c88c3a'/%3E%3Crect x='14.7' y='23.5' width='2.6' height='4.5' fill='%236c2020'/%3E%3Ccircle cx='16' cy='10' r='2.2' fill='%23ff7b29' opacity='0.85'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="game-stage" class="game-stage">
+    <canvas id="gameCanvas" class="game-canvas" aria-label="ROG 2D Pixel-Art Oyun Ekranı"></canvas>
+
+    <!-- TOP-LEFT DARK SOULS HUD: HP & STAMINA BARS -->
+    <aside id="souls-hud" class="souls-hud is-hidden" aria-label="Oyuncu Durumu">
+      <div class="hud-crest" aria-hidden="true">
+        <span class="crest-core"></span>
+      </div>
+
+      <div class="hud-bars">
+        <!-- Crimson HP Bar with Delayed Yellow/Amber Trailing Bar -->
+        <div class="souls-bar-row">
+          <div id="hp-bar-frame" class="souls-bar-frame bar-hp" role="progressbar" aria-label="Can" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <div class="bar-track">
+              <div id="hp-trail-fill" class="bar-trail bar-trail-hp" style="width: 100%;"></div>
+              <div id="hp-fill" class="bar-fill bar-fill-hp" style="width: 100%;"></div>
+              <div class="bar-gloss"></div>
+            </div>
+            <span class="bar-rivet rivet-l" aria-hidden="true"></span>
+            <span class="bar-rivet rivet-r" aria-hidden="true"></span>
+          </div>
+          <span id="hp-value" class="bar-numeric">100 / 100</span>
+        </div>
+
+        <!-- Forest-Green Stamina Bar with Delayed Trailing Bar -->
+        <div class="souls-bar-row">
+          <div id="stamina-bar-frame" class="souls-bar-frame bar-stamina" role="progressbar" aria-label="Dayanıklılık" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <div class="bar-track">
+              <div id="stamina-trail-fill" class="bar-trail bar-trail-stamina" style="width: 100%;"></div>
+              <div id="stamina-fill" class="bar-fill bar-fill-stamina" style="width: 100%;"></div>
+              <div class="bar-gloss"></div>
+            </div>
+            <span class="bar-rivet rivet-l" aria-hidden="true"></span>
+            <span class="bar-rivet rivet-r" aria-hidden="true"></span>
+          </div>
+          <span id="stamina-value" class="bar-numeric bar-numeric-stamina">100</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- BOTTOM-LEFT DARK SOULS EQUIPMENT SLOTS -->
+    <aside id="souls-equip" class="souls-equip is-hidden" aria-label="Ekipman Yuvaları">
+      <!-- Active Weapon Slot -->
+      <div class="equip-slot-wrap">
+        <div id="slot-weapon" class="equip-slot slot-weapon">
+          <span class="slot-corner corner-tl" aria-hidden="true"></span>
+          <span class="slot-corner corner-tr" aria-hidden="true"></span>
+          <span class="slot-corner corner-bl" aria-hidden="true"></span>
+          <span class="slot-corner corner-br" aria-hidden="true"></span>
+          <span class="slot-key-badge">J / SOL</span>
+          <img id="weapon-icon" class="pixel-icon" alt="Kül Kılıcı" />
+        </div>
+        <span id="weapon-name" class="slot-label">Kül Kılıcı</span>
+      </div>
+
+      <!-- Estus Flask Slot -->
+      <div class="equip-slot-wrap">
+        <div id="slot-estus" class="equip-slot slot-estus">
+          <span class="slot-corner corner-tl" aria-hidden="true"></span>
+          <span class="slot-corner corner-tr" aria-hidden="true"></span>
+          <span class="slot-corner corner-bl" aria-hidden="true"></span>
+          <span class="slot-corner corner-br" aria-hidden="true"></span>
+          <span class="slot-key-badge">E / R</span>
+          <img id="estus-icon" class="pixel-icon" alt="Estus İksiri" />
+          <span id="estus-count" class="estus-count" aria-live="polite">3</span>
+        </div>
+        <span class="slot-label">Estus İksiri</span>
+      </div>
+    </aside>
+
+    <!-- TOP-RIGHT COMPACT GOTHIC CONTROLS -->
+    <header id="top-controls" class="top-controls">
+      <div class="chapter-pill">
+        <span class="chapter-ember" aria-hidden="true"></span>
+        <span>BÖLÜM I • YANAN HARABE ŞEHİR</span>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-controls" type="button" class="gothic-icon-btn" title="Kontroller (?)" aria-label="Kontrolleri Göster" aria-expanded="false" aria-controls="controls-popover">
+          <span>?</span>
+        </button>
+
+        <button id="btn-mute" type="button" class="gothic-icon-btn" title="Sesi Aç / Kapat (M)" aria-label="Sesi Kapat" aria-pressed="false">
+          <span id="mute-icon">🔊</span>
+        </button>
+
+        <a class="menu-back-link" href="../../index.html">
+          <span aria-hidden="true">←</span>
+          <span>Menüye Dön</span>
+        </a>
+      </div>
+
+      <!-- Controls Popover -->
+      <div id="controls-popover" class="controls-popover is-hidden" role="dialog" aria-label="Oyun Kontrolleri">
+        <div class="popover-header">
+          <span>SAVAŞ REHBERİ</span>
+          <button id="btn-close-controls" type="button" class="popover-close" aria-label="Kapat">×</button>
+        </div>
+        <ul class="popover-list">
+          <li><kbd>A</kbd> / <kbd>D</kbd> veya <kbd>←</kbd><kbd>→</kbd><span>Hareket</span></li>
+          <li><kbd>W</kbd> / <kbd>SPACE</kbd> / <kbd>↑</kbd><span>Zıpla (<kbd>S</kbd>+<kbd>SPACE</kbd> aşağı in)</span></li>
+          <li><kbd>J</kbd> veya <kbd>SOL TIK</kbd><span>Kılıç Saldırısı (3'lü Kombo)</span></li>
+          <li><kbd>SAĞ TIK</kbd> veya <kbd>K</kbd><span>Basılı: Blok • Zamanlı: Parry!</span></li>
+          <li><kbd>SHIFT</kbd><span>Takla (I-Frame Kaçış)</span></li>
+          <li><kbd>E</kbd> veya <kbd>R</kbd><span>Estus İksiri İç (+Can)</span></li>
+          <li><kbd>M</kbd><span>Sesi Aç / Kapat</span></li>
+        </ul>
+      </div>
+    </header>
+
+    <!-- TITLE OVERLAY -->
+    <section id="overlay-title" class="overlay overlay-title" aria-label="ROG Başlangıç Ekranı">
+      <div class="title-panel">
+        <div class="gothic-rule" aria-hidden="true">
+          <span class="rule-line"></span>
+          <span class="rule-diamond"></span>
+          <span class="rule-line"></span>
+        </div>
+
+        <p class="title-eyebrow">KARANLIK FANTEZİ • 2D PİKSEL SOULS-LIKE</p>
+        <h1 class="title-logo">R O G</h1>
+        <p class="title-subtitle">BÖLÜM I — YANAN HARABE ŞEHİR</p>
+
+        <div id="title-save-badge" class="title-save-badge is-hidden"></div>
+
+        <div class="controls-guide" aria-label="Temel Kontroller">
+          <div class="controls-row">
+            <div class="control-item">
+              <span class="ctrl-keys"><kbd>A</kbd> <kbd>D</kbd></span>
+              <span class="ctrl-name">Hareket</span>
+            </div>
+            <div class="control-item">
+              <span class="ctrl-keys"><kbd>W</kbd> / <kbd>SPACE</kbd></span>
+              <span class="ctrl-name">Zıpla • S+Space İn</span>
+            </div>
+            <div class="control-item">
+              <span class="ctrl-keys"><kbd>J</kbd> / <kbd>SOL TIK</kbd></span>
+              <span class="ctrl-name">3'lü Saldırı</span>
+            </div>
+          </div>
+          <div class="controls-row">
+            <div class="control-item">
+              <span class="ctrl-keys"><kbd>SAĞ TIK</kbd> / <kbd>K</kbd></span>
+              <span class="ctrl-name">Blok &amp; Parry</span>
+            </div>
+            <div class="control-item">
+              <span class="ctrl-keys"><kbd>SHIFT</kbd></span>
+              <span class="ctrl-name">Takla</span>
+            </div>
+            <div class="control-item">
+              <span class="ctrl-keys"><kbd>E</kbd> / <kbd>R</kbd></span>
+              <span class="ctrl-name">Estus İksiri</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="title-actions">
+          <button id="btn-start" type="button" class="souls-cta-btn">OYUNA BAŞLA</button>
+          <a class="souls-ghost-link" href="../../index.html">← Oyun Merkezine Dön</a>
+        </div>
+
+        <div class="gothic-rule" aria-hidden="true">
+          <span class="rule-line"></span>
+          <span class="rule-diamond"></span>
+          <span class="rule-line"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEATH OVERLAY: YOU DIED / ÖLDÜN -->
+    <section id="overlay-death" class="overlay overlay-banner overlay-death is-hidden" aria-live="assertive" aria-label="Ölüm Ekranı">
+      <div class="souls-band souls-band-death">
+        <div class="band-line band-line-crimson" aria-hidden="true"></div>
+        <h2 class="death-title">ÖLDÜN</h2>
+        <p class="death-subtitle">YOU DIED</p>
+
+        <div class="run-summary" id="death-summary">
+          <div class="summary-chip">
+            <span class="summary-label">Düşman</span>
+            <strong id="death-kills" class="summary-val">0</strong>
+          </div>
+          <div class="summary-chip">
+            <span class="summary-label">Parry</span>
+            <strong id="death-parries" class="summary-val">0</strong>
+          </div>
+          <div class="summary-chip">
+            <span class="summary-label">Süre</span>
+            <strong id="death-time" class="summary-val">00:00</strong>
+          </div>
+        </div>
+
+        <div class="banner-actions">
+          <button id="btn-retry-death" type="button" class="souls-cta-btn souls-cta-crimson">TEKRAR DENE [SPACE]</button>
+          <a class="souls-secondary-btn" href="../../index.html">Menüye Dön</a>
+        </div>
+        <div class="band-line band-line-crimson" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- VICTORY OVERLAY: BÖLÜM 1 TAMAMLANDI -->
+    <section id="overlay-victory" class="overlay overlay-banner overlay-victory is-hidden" aria-live="assertive" aria-label="Zafer Ekranı">
+      <div class="souls-band souls-band-victory">
+        <div class="band-line band-line-gold" aria-hidden="true"></div>
+        <h2 class="victory-title">BÖLÜM 1 TAMAMLANDI</h2>
+        <p class="victory-subtitle">KÜL KAPISI AŞILDI</p>
+
+        <div class="victory-stats">
+          <div class="stat-box">
+            <span class="stat-label">Öldürülen Düşman</span>
+            <strong id="vic-kills" class="stat-value">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Başarılı Parry</span>
+            <strong id="vic-parries" class="stat-value">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Kalan İksir</span>
+            <strong id="vic-estus" class="stat-value">3</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Süre</span>
+            <strong id="vic-time" class="stat-value">00:00</strong>
+          </div>
+        </div>
+
+        <div class="banner-actions">
+          <button id="btn-retry-victory" type="button" class="souls-cta-btn souls-cta-gold">TEKRAR OYNA</button>
+          <a class="souls-secondary-btn" href="../../index.html">Menüye Dön</a>
+        </div>
+        <div class="band-line band-line-gold" aria-hidden="true"></div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
